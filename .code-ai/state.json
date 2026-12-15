@@ -606,5 +606,24 @@
     "commit_message_hint": null
   },
   "synced_at": "2026-12-15T18:43:33+00:00",
-  "run_dir": "runs/sin-identificador"
+  "run_dir": "runs/sin-identificador",
+  "last_finish": {
+    "at": "2026-12-15T18:56:20+00:00",
+    "ok": true,
+    "checks": {
+      "state_reconciled": true,
+      "index": true,
+      "schema": true,
+      "decisions": true,
+      "values": true,
+      "state": true,
+      "layout": true,
+      "split": true,
+      "orientation": true,
+      "blind_audit": true,
+      "consistency": true,
+      "commands": true,
+      "adoption": true
+    }
+  }
 }
