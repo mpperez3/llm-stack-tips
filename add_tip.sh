@@ -8,7 +8,7 @@ SLUG="${1:?missing slug}"; TITLE="${2:?missing title}"
 if [ -d "$REPO/.agents/docs" ]; then KB="$REPO/.agents"; else KB="$REPO"; fi
 FIND="$KB/docs/findings"
 mkdir -p "$FIND"
-N=$(ls "$FIND" 2>/dev/null | grep -oE '^FIND-[0-9]+' | grep -oE '[0-9]+' | sort -n | tail -1 || true)
+N=$(grep -h '^id: FIND-' "$FIND"/*.md 2>/dev/null | grep -oE '[0-9]+' | sort -n | tail -1 || true)
 N=${N:-0}
 NUM=$(printf "%03d" $((10#$N + 1)))
 ID="FIND-$NUM"
@@ -49,7 +49,10 @@ tags: []
 
 (what changes in the work from now on)
 EOF
-python3 "$HOME/.hermes/scripts/code_ai_index.py" "$REPO" >/dev/null 2>&1 || true
+if ! python3 "$HOME/.hermes/scripts/code_ai_index.py" "$REPO" --write; then
+  echo "ERROR: no se pudo regenerar el índice; no sigas con el commit" >&2
+  exit 1
+fi
 if [ -x "$HOME/.hermes/scripts/code_ai_commit.py" ] || [ -f "$HOME/.hermes/scripts/code_ai_commit.py" ]; then
   python3 "$HOME/.hermes/scripts/code_ai_commit.py" "$REPO" --both --message "tip $NUM: $TITLE"
 else

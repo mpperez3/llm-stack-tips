@@ -51,10 +51,37 @@ def r02_index_is_generated(root: Path) -> list[str]:
     return problems
 
 
+def r04_index_has_no_scaffold_leftovers(root: Path) -> list[str]:
+    # R04: no scaffold placeholder survives in the docs index prose
+    index = root / "docs" / "README.md"
+    if not index.is_file():
+        return ["docs/README.md missing"]
+    text = index.read_text(encoding="utf-8")
+    problems = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if "<area" in line or "<flow" in line or "Missing `read_when`" in line:
+            problems.append(f"line {n}: {line.strip()[:60]}")
+    return problems
+
+
+def r05_add_tip_uses_document_ids(root: Path) -> list[str]:
+    # R05: add_tip.sh derives the FIND id from the documents; index regeneration cannot fail silently
+    project = root.parent if root.name == ".agents" else root
+    script = (project / "add_tip.sh").read_text(encoding="utf-8")
+    problems = []
+    if "grep -h '^id: FIND-'" not in script:
+        problems.append("add_tip.sh does not read the ids from the documents")
+    if 'code_ai_index.py" "$REPO" >/dev/null 2>&1 || true' in script:
+        problems.append("add_tip.sh silences a failed index regeneration")
+    return problems
+
+
 def main() -> int:
     root = project_root()
     problems = []
-    for name, fn in (("R01", r01_no_loose_markdown), ("R02", r02_index_is_generated)):
+    for name, fn in (("R01", r01_no_loose_markdown), ("R02", r02_index_is_generated),
+                     ("R04", r04_index_has_no_scaffold_leftovers),
+                     ("R05", r05_add_tip_uses_document_ids)):
         found = fn(root)
         problems += [f"{name}: {p}" for p in found]
         print(f"{name}: {'ok' if not found else 'FAIL ' + ', '.join(found)}")
