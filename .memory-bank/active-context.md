@@ -5,7 +5,7 @@
 **Last updated**: 2026-12-15
 **Current goal**: keep the LLM-stack knowledge base usable by agents and by its owner.
 **Branch / version**: project `chore/code-ai-init` (code) + module `ai` (knowledge, mounted at `.agents/`)
-**Knowledge HEAD**: `6d154ba` (branch `ai`, pushed to origin)
+**Knowledge ref**: branch `ai` (pushed to `origin/ai`; the sha is whatever `git -C .agents log -1` says, not a copy here)
 
 ## What we are on
 
