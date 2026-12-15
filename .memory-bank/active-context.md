@@ -4,7 +4,8 @@
 
 **Last updated**: 2026-12-15
 **Current goal**: keep the LLM-stack knowledge base usable by agents and by its owner.
-**Branch / version**: `main` (code) + `ai` (knowledge, mounted at `.agents/`)
+**Branch / version**: project `chore/code-ai-init` (code) + module `ai` (knowledge, mounted at `.agents/`)
+**Knowledge HEAD**: `e37dfe4` (branch `ai`)
 
 ## What we are on
 

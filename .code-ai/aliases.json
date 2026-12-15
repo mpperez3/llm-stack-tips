@@ -1,15 +1,10 @@
 {
-  "version": 1,
-  "note": "Words the owner actually uses -> the term the documentation uses. Used by the reading plan.",
-  "aliases": {
-    "tip": "finding",
-    "tips": "findings",
-    "tabla": "engram table",
-    "tabla engram": "engram table",
-    "benchmark": "baseline",
-    "medicion": "evidence",
-    "medición": "evidence",
-    "modelo": "qwen4",
-    "servicio": "llamampere-qwen4"
-  }
+  "tip": ["finding", "tips", "entrada"],
+  "tabla": ["engram", "ple"],
+  "tabla engram": ["engram", "ple", "q8_0"],
+  "benchmark": ["baseline", "rendimiento", "medición"],
+  "modelo": ["qwen4", "llamampere"],
+  "servicio": ["llamampere-qwen4", "8200"],
+  "calidad": ["kld", "rmse"],
+  "precision": ["precisión", "quant", "q8_0", "bf16"]
 }

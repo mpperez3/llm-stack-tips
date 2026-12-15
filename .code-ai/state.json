@@ -4,7 +4,590 @@
   "mode": "A-linked",
   "applied_at": "2026-12-15T18:43:33+00:00",
   "entries_applied": [],
-  "entry_outcomes": {},
+  "entry_outcomes": {
+    "K-001": {
+      "status": "adopted",
+      "artifacts": [
+        {
+          "path": ".agents/AGENTS.md",
+          "sha256": "5df8cfa65d7ec66c44b88c536157cd1e83d9e2e6e4984b6d16227c44cdc48d59"
+        }
+      ],
+      "activation": [
+        {
+          "surface": "init",
+          "trigger": "When an agent session starts in this repository",
+          "mechanism": "the root AGENTS.md is a pointer and .agents/AGENTS.md carries the commands, conventions and prohibitions in under 200 lines"
+        }
+      ],
+      "evidence": [
+        {
+          "path": ".agents/docs/systems/agent-context.md",
+          "sha256": "f2fbfafb98da9ed130d4084bd9847f3d95fa5e4f8faeb5240dfab99f695b1b7d"
+        }
+      ]
+    },
+    "K-002": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: Every pre-commit and project finish (K K-002)"
+    },
+    "K-003": {
+      "status": "pending",
+      "next_action": "inspect standard.json, code_ai_context.py: Before reading project documents for a task (K K-003)"
+    },
+    "K-005": {
+      "status": "pending",
+      "next_action": "inspect ab_trial.py, test_ab_trial.py: When an agent adds a rule or line to fix a failure and claims it improved a metric (RECIPE.md Step 11, 'A/B before believing an improvement') (K K-005)"
+    },
+    "K-006": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: When a project is scaffolded (K K-006)"
+    },
+    "K-007": {
+      "status": "pending",
+      "next_action": "inspect standard.json, code_ai_context.py: Before reading project documents for a task (K K-007)"
+    },
+    "K-008": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: Every pre-commit and project finish that stages documentation (K K-008)"
+    },
+    "K-009": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: Every pre-commit and project finish that stages documentation (K K-009)"
+    },
+    "K-010": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: When a project is scaffolded (K K-010)"
+    },
+    "K-011": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: Every pre-commit and project finish that stages documentation (K K-011)"
+    },
+    "K-012": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: Every pre-commit and project finish that stages documentation (K K-012)"
+    },
+    "K-013": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: Every pre-commit and project finish that stages documentation (K K-013)"
+    },
+    "K-014": {
+      "status": "pending",
+      "next_action": "inspect check_hermes_platform.py, test_hermes_platform.py: every library gate run (kb_library_gate / unittest discover tooling/tests) (K K-014)"
+    },
+    "K-015": {
+      "status": "pending",
+      "next_action": "inspect check_hermes_platform.py, test_hermes_platform.py: every library gate run (unittest discover tooling/tests) (K K-015)"
+    },
+    "K-016": {
+      "status": "pending",
+      "next_action": "inspect check_hermes_platform.py, test_hermes_platform.py: every library gate run (unittest discover tooling/tests) (K K-016)"
+    },
+    "K-017": {
+      "status": "pending",
+      "next_action": "inspect check_retrieval_policy.py, test_retrieval_policy.py: every library gate run (kb_library_gate / unittest discover tooling/tests) (K K-017)"
+    },
+    "K-019": {
+      "status": "pending",
+      "next_action": "inspect check_retrieval_policy.py, test_retrieval_policy.py: every library gate run (kb_library_gate / unittest discover tooling/tests) (K K-019)"
+    },
+    "K-021": {
+      "status": "pending",
+      "next_action": "inspect check_retrieval_policy.py, test_retrieval_policy.py: every library gate run (kb_library_gate / unittest discover tooling/tests) (K K-021)"
+    },
+    "K-023": {
+      "status": "pending",
+      "next_action": "inspect check_doc_schema.py, test_doc_schema.py: every library gate run (kb_library_gate / unittest discover tooling/tests) (K K-023)"
+    },
+    "K-025": {
+      "status": "pending",
+      "next_action": "inspect check_cron_model.py, test_cron_model.py: every library gate run (kb_library_gate / unittest discover tooling/tests) (K K-025)"
+    },
+    "K-027": {
+      "status": "pending",
+      "next_action": "inspect check_share_write.py, test_share_write.py: At the end of every maintenance pass, before committing to the share (K K-027)"
+    },
+    "K-028": {
+      "status": "pending",
+      "next_action": "inspect check_linger.py, test_linger.py: After any reboot of this machine, before assuming the user services (gateway, tunnels) are running (K K-028)"
+    },
+    "K-029": {
+      "status": "pending",
+      "next_action": "inspect check_layout.py, test_stale_lessons.py: At the end of every maintenance pass, before the pass commits to the project (K K-029)"
+    },
+    "K-030": {
+      "status": "pending",
+      "next_action": "inspect check_skills.py, test_check_skills.py: Before writing a new script, fetcher or procedure (and at the end of a catalogue maintenance pass) (K K-030)"
+    },
+    "K-031": {
+      "status": "pending",
+      "next_action": "inspect 05-maintenance.md, legacy-maintenance-procedure.md: At the start of any pass that would write a fetcher, script or new procedure (K K-031)"
+    },
+    "K-032": {
+      "status": "pending",
+      "next_action": "inspect code_ai_apply.py, test_apply_stage.py: A maintenance run that cannot write in place (foreign-owned subdirs, read-only share) (K K-032)"
+    },
+    "K-033": {
+      "status": "pending",
+      "next_action": "inspect code_ai_migrate.py, test_adr_frontmatter_migration.py: When a project (or a legacy project being migrated to the current standard) is initialised or brought to standard, and it carries ADRs without frontmatter (K K-033)"
+    },
+    "K-034": {
+      "status": "pending",
+      "next_action": "inspect code_ai_apply.py, test_apply_ships_corrected_file.py: When a maintenance finding touches a file (a defect in a document that must be fixed, not just described) (K K-034)"
+    },
+    "K-035": {
+      "status": "pending",
+      "next_action": "inspect code_ai_apply.py, test_adopt_dir_writable.py: When the apply pass meets a documentation directory that cannot be written (the share's ownership rotation, or a non-writable tree) instead of asking for sudo (K K-035)"
+    },
+    "K-036": {
+      "status": "pending",
+      "next_action": "inspect code_ai_selftest.py, test_end_to_end_gate.py: Every library-loop pass and before any publication, the tool's own output is run end to end against its own standard (K K-036)"
+    },
+    "K-037": {
+      "status": "pending",
+      "next_action": "inspect code_ai_consistency.py, test_prose_rule_enumeration.py: Every library-loop pass and the end-of-request gate: cross-artefact relations are enumerated, not left to prose (K K-037)"
+    },
+    "K-038": {
+      "status": "pending",
+      "next_action": "inspect check_layout.py, test_empty_field_rejection.py: At every layout check on a project, an accepted ADR must name the modules it affects (K K-038)"
+    },
+    "K-039": {
+      "status": "pending",
+      "next_action": "inspect code_ai_index.py, code_ai_context.py: When an agent plans what to read for a task (code_ai_context.py --task) (K K-039)"
+    },
+    "K-040": {
+      "status": "pending",
+      "next_action": "inspect 05-maintenance.md, code-ai-juez.md: When reviewing an agent-authored specification or sizeable change (K K-040)"
+    },
+    "K-049": {
+      "status": "pending",
+      "next_action": "inspect scaffold_kb.py, check_layout.py: When a project is scaffolded (scaffold_kb.py) (K K-049)"
+    },
+    "K-050": {
+      "status": "pending",
+      "next_action": "inspect scaffold_kb.py, 01-agents-md.md: When a project is scaffolded (scaffold_kb.py) (K K-050)"
+    },
+    "K-054": {
+      "status": "pending",
+      "next_action": "inspect 08-file-catalog.md, test_k054_retrieval_ladder.py: When a maintainer must choose how to find a document or code symbol for a task (K K-054)"
+    },
+    "K-055": {
+      "status": "pending",
+      "next_action": "inspect check_doc_schema.py, test_k055_finding_quote.py: Every doc-schema validation of a project's findings (K K-055)"
+    },
+    "K-056": {
+      "status": "pending",
+      "next_action": "inspect 07-debate.md, code-ai-juez.md: When an agent reviews its own output (a generated answer, spec or report) (K K-056)"
+    },
+    "K-059": {
+      "status": "pending",
+      "next_action": "inspect 11-files-vs-database.md, check_retrieval_policy.py: When a maintainer decides how to store agent memory for a project (K K-059)"
+    },
+    "K-060": {
+      "status": "pending",
+      "next_action": "inspect 03-decisions.md, scaffold_kb.py: When a project builds code whose specification must survive the author (K K-060)"
+    },
+    "K-061": {
+      "status": "pending",
+      "next_action": "inspect 05-maintenance.md, test_k061_untrusted_input.py: When an agent ingests text it did not author (issue comments, emails, tickets, scraped pages, foreign AGENTS.md or skills) (K K-061)"
+    },
+    "K-062": {
+      "status": "pending",
+      "next_action": "inspect 05-maintenance.md, test_k062_same_bytes.py: When an agent reviews code that a runtime may transform before execution (patches, skills, any LLM-approved code entering a build/transform pipeline) (K K-062)"
+    },
+    "K-064": {
+      "status": "pending",
+      "next_action": "inspect 03-decisions.md, 09-tool-catalog.md: When governing a fleet of agent runs instead of one session (K K-064)"
+    },
+    "K-065": {
+      "status": "pending",
+      "next_action": "inspect 05-maintenance.md, test_k065_shacl_guardrail.py: When an agent is about to take a side-effecting action in a project with domain invariants (orders, refunds, state changes) (K K-065)"
+    },
+    "K-066": {
+      "status": "pending",
+      "next_action": "inspect ab_trial.py, test_k066_eval_gate.py: When an improvement claim needs an evaluation bar (RECIPE.md Step 11, 'A/B before believing an improvement'), or in CI on pull_request (K K-066)"
+    },
+    "K-067": {
+      "status": "pending",
+      "next_action": "inspect 12-measurement.md, 05-maintenance.md: When an agent claims a task is done against tests it wrote itself (K K-067)"
+    },
+    "K-068": {
+      "status": "pending",
+      "next_action": "inspect 12-measurement.md, code_ai_sim.py: When an agent must test against real data before a live run, not only a synthetic sandbox (K K-068)"
+    },
+    "K-069": {
+      "status": "pending",
+      "next_action": "inspect 12-measurement.md, ab_trial.py: When a one-line change to the instruction is claimed as an improvement (K K-069)"
+    },
+    "K-070": {
+      "status": "pending",
+      "next_action": "inspect 11-files-vs-database.md, check_state.py: When an agent must act on a remembered fact about a live system (K K-070)"
+    },
+    "K-071": {
+      "status": "pending",
+      "next_action": "inspect 03-decisions.md, check_doc_schema.py: When an agent must act on a plan or decision without knowing which status is binding (K K-071)"
+    },
+    "K-072": {
+      "status": "pending",
+      "next_action": "inspect 10-community.md, hn-46959424.txt: When a community claim is cited as if it were a verbatim source (a quote in quotation marks) (K K-072)"
+    },
+    "K-073": {
+      "status": "pending",
+      "next_action": "inspect STANDARD.md, 03-decisions.md: When a project's format checks are all green and the agent is told its decisions are recorded (K K-073)"
+    },
+    "K-074": {
+      "status": "pending",
+      "next_action": "inspect code_ai_finish.py, code_ai_precommit.py: before the agent's final response on a linked project (K K-074)"
+    },
+    "K-075": {
+      "status": "pending",
+      "next_action": "inspect check_values.py, check_state.py: every finish gate and every commit on a linked project (K K-075)"
+    },
+    "K-076": {
+      "status": "pending",
+      "next_action": "inspect code_ai_context.py, test_k076_reading_plan.py: the agent's reading step for a task (code_ai_context.py --task) (K K-076)"
+    },
+    "K-077": {
+      "status": "pending",
+      "next_action": "inspect code_ai_telemetry.py, test_k077_telemetry.py: after the reading plan (code_ai_context.py) selects what to inject for a task (K K-077)"
+    },
+    "K-079": {
+      "status": "pending",
+      "next_action": "inspect kb_fts5.py, test_k079_fts5.py: when a project's written knowledge passes the documented ~500-page ceiling (K K-079)"
+    },
+    "K-080": {
+      "status": "pending",
+      "next_action": "inspect code_ai_session_start.py, test_k080_session_start.py: at the start of a session, via the harness's SessionStart injection point (K K-080)"
+    },
+    "K-081": {
+      "status": "pending",
+      "next_action": "inspect code_ai_context.py, test_k081_retrieval_policy.py: the agent's reading step for a task (code_ai_context.py --task) (K K-081)"
+    },
+    "K-082": {
+      "status": "pending",
+      "next_action": "inspect check_layout.py, test_k082_agent_dirs.py: the project's layout gate (check_layout.py <project>) (K K-082)"
+    },
+    "K-083": {
+      "status": "pending",
+      "next_action": "inspect code_ai_split.py, test_k083_ai_repo_split.py: code_ai_split.py <project> --init on a project that declares ai_repo (K K-083)"
+    },
+    "K-084": {
+      "status": "pending",
+      "next_action": "inspect 08-file-catalog.md, code_ai_split.py: code_ai_split.py <project> --init --layout worktree --repo <kb-repo> --branch ai on a project whose knowledge must not live in the project repo (K K-084)"
+    },
+    "K-085": {
+      "status": "pending",
+      "next_action": "inspect 03-decisions.md, check_decisions.py: every project decision-coverage pass: check_decisions.py <project> (also ridden by the finish and pre-commit gates via code_ai_finish.py / code_ai_precommit.py) (K K-085)"
+    },
+    "K-086": {
+      "status": "pending",
+      "next_action": "inspect 03-decisions.md, ADR.md: scaffolding or cloning a project: scaffold_kb.py materialises the ADR template and the first ADR (K K-086)"
+    },
+    "K-087": {
+      "status": "pending",
+      "next_action": "inspect 03-decisions.md, check_decisions.py: every project decision-coverage pass: check_decisions.py <project> (also ridden by the finish and pre-commit gates via code_ai_finish.py / code_ai_precommit.py) (K K-087)"
+    },
+    "K-088": {
+      "status": "pending",
+      "next_action": "inspect 01-agents-md.md, code_ai_consistency.py: every project consistency pass: code_ai_consistency.py <project> (also ridden by the finish gate via code_ai_finish.py) (K K-088)"
+    },
+    "K-089": {
+      "status": "pending",
+      "next_action": "inspect check_workflow_doc.py, code_ai_precommit.py: every project pre-commit pass: code_ai_precommit.py <project> runs the 'workflow document' step (check_workflow_doc.py) (K K-089)"
+    },
+    "K-090": {
+      "status": "pending",
+      "next_action": "inspect 05-maintenance.md, test_k090_execution_isolation.py: When an agent plans to run agent-executed code (commands, builds, scripts) that can touch host files or the network (K K-090)"
+    },
+    "K-091": {
+      "status": "pending",
+      "next_action": "inspect 11-files-vs-database.md, check_entry_window.py: When a consolidation pass retrieves an entry (re-activation), or when a pass wants to know whether an entry is currently updatable (K K-091)"
+    },
+    "K-092": {
+      "status": "pending",
+      "next_action": "inspect 11-files-vs-database.md, kb_new.py: When a new knowledge entry is created (kb_new.py) (K K-092)"
+    },
+    "K-093": {
+      "status": "pending",
+      "next_action": "inspect .vale.ini, EntryStructure.yml: When the library's prose standard (entries' claim/structure) is checked in CI, pre-commit or the editor (K K-093)"
+    },
+    "K-094": {
+      "status": "pending",
+      "next_action": "inspect lefthook.yml, changed-files-gate.sh: When a project (non-JS) needs its standard's rules enforced automatically over the files the agent changes, instead of trusting prose in AGENTS.md (K K-094)"
+    },
+    "K-095": {
+      "status": "pending",
+      "next_action": "inspect lychee.toml, lychee-links.yml: When the library's Markdown is checked for dead cited URLs in CI (every push/PR plus a weekly schedule) (K K-095)"
+    },
+    "K-096": {
+      "status": "pending",
+      "next_action": "inspect check_entry_mermaid.py, library-checks.yml: every push/PR to the library (the central CI, one mmdc install) (K K-096)"
+    },
+    "K-097": {
+      "status": "pending",
+      "next_action": "inspect code_ai_split.py, test_k097_worktree_lock.py: code_ai_split.py <project> --init --layout worktree (the default project layout) (K K-097)"
+    },
+    "K-098": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: every layout gate pass: check_layout.py <project> (the project pre-commit / maintain gate) (K K-098)"
+    },
+    "K-099": {
+      "status": "pending",
+      "next_action": "inspect standard.json, check_layout.py: every layout gate pass: check_layout.py <project> (pre-commit / pre-commit framework / finish gate per standard gates) (K K-099)"
+    },
+    "K-100": {
+      "status": "pending",
+      "next_action": "inspect .markdownlint.json, library-checks.yml: every push/PR of the library: central CI (.github/workflows/library-checks.yml) job operational-delivery, step 'markdown structure (K-100)' (K K-100)"
+    },
+    "K-101": {
+      "status": "pending",
+      "next_action": "inspect standard.rego, library-compliance.yml: every push/PR of the library: central CI job 'compliance' (.github/workflows/library-compliance.yml), step 'Standard conformance (K-101)' (K K-101)"
+    },
+    "K-102": {
+      "status": "pending",
+      "next_action": "inspect required-checks.json, check_merge_gate.py: every push/PR of the library: CI job 'compliance' (.github/workflows/library-compliance.yml), step 'Merge-gate manifest (K-102)'; and every library commit, through the staged gate that runs the same checker family (K K-102)"
+    },
+    "K-103": {
+      "status": "pending",
+      "next_action": "inspect CODEOWNERS, check_codeowners.py: every push/PR of the library: CI job 'compliance' (.github/workflows/library-compliance.yml), step 'CODEOWNERS guards (K-103)' (K K-103)"
+    },
+    "K-104": {
+      "status": "pending",
+      "next_action": "inspect K-104.md, test_k104_hypertext_links.py: every library gate run (kb_index.py --check inside kb_library_gate) (K K-104)"
+    },
+    "K-105": {
+      "status": "pending",
+      "next_action": "inspect test_k105_dual_validator_gate.py, code_ai_precommit.py: every git commit in a project with the installed gate (K K-105)"
+    },
+    "K-106": {
+      "status": "pending",
+      "next_action": "inspect standard.json, scaffold_kb.py: scaffold_kb.py creates a project (K K-106)"
+    },
+    "K-107": {
+      "status": "pending",
+      "next_action": "inspect 01-agents-md.md, SKILL.md: an init agent writes AGENTS.md following the code-ai-init skill (K K-107)"
+    },
+    "K-108": {
+      "status": "pending",
+      "next_action": "inspect SKILL.md, RECIPE.md: every code-ai-init run (Procedure A, step 11 of the versioned skill) (K K-108)"
+    },
+    "K-109": {
+      "status": "pending",
+      "next_action": "inspect pilot_rotation.py, agent-real-work.md: every pilot rotation day, agent B's brief (K K-109)"
+    },
+    "K-110": {
+      "status": "pending",
+      "next_action": "inspect 09-tool-catalog.md, check_catalog_urls.py: every push/PR of the library: compliance job, step 'Catalog GitHub-doc URLs (K-110)' in .github/workflows/library-compliance.yml (K K-110)"
+    },
+    "K-111": {
+      "status": "pending",
+      "next_action": "inspect check_entry_window.py, test_k111_generative_reseal.py: every consolidation pass that re-seals a retrieved entry (K K-111)"
+    },
+    "K-112": {
+      "status": "pending",
+      "next_action": "inspect kb_entry_activation.py, test_k112_activation_prune.py: every prune/GC pass that must rank entries by activation instead of calendar age (K K-112)"
+    },
+    "K-113": {
+      "status": "pending",
+      "next_action": "inspect kb_citation_index.py, test_k113_citation_index.py: a lookup of the form 'where is K-NNN/ADR-NNN cited?' once the corpus passes the ~500-page ceiling (K K-113)"
+    },
+    "K-114": {
+      "status": "pending",
+      "next_action": "inspect kb_review_trigger.py, kb-review-trigger-hook.sh: a commit lands in the consuming repository (post-commit hook) (K K-114)"
+    },
+    "K-115": {
+      "status": "pending",
+      "next_action": "inspect kb_worktree_attach.py, test_k115_worktree_attach.py: init/maintain attaches or re-checks the KB to a project (K K-115)"
+    },
+    "K-116": {
+      "status": "pending",
+      "next_action": "inspect kb_fts5.py, test_k116_fts5_staleness.py: a retrieval query once the corpus passes the ~500-page ceiling (K K-116)"
+    },
+    "K-117": {
+      "status": "pending",
+      "next_action": "inspect K-117.md, library-checks.yml: every push/PR to the mirror: the runme-docs job in .github/workflows/library-checks.yml installs runme (setup-node 22) and runs `runme run -a --allow-unnamed --filename tool/fixtures/agents-md-runme.md` over the library's own AGENTS.md-shaped fixture on a fresh clone, so a command that does not run fails the build (K K-117)"
+    },
+    "K-118": {
+      "status": "pending",
+      "next_action": "inspect K-118.md, entry.json: every staged commit: the pre-commit hook runs kb_staged_gate.py, which exports the staged index to a scratch snapshot and runs the full tooling/tests suite there, so test_k118_entry_schema.py runs on every publication (K K-118)"
+    },
+    "K-119": {
+      "status": "pending",
+      "next_action": "inspect K-119.md, K-018.md: every commit: the pre-commit hook runs kb_staged_gate.py, which exports the staged index to a scratch snapshot and runs the full tooling/tests suite there, so test_k119_pass20_citation.py runs on every publication (K K-119)"
+    },
+    "K-120": {
+      "status": "pending",
+      "next_action": "inspect K-120.md, replace_section.py: whenever a generated document (AGENTS.md section, runbook, preset template) needs exactly one section changed (K K-120)"
+    },
+    "K-121": {
+      "status": "pending",
+      "next_action": "inspect 11-files-vs-database.md, K-121.md: When a consolidation pass retrieves an entry and finds it partially stale or extendable inside the open lability window (last_retrieved is today) (K K-121)"
+    },
+    "K-122": {
+      "status": "pending",
+      "next_action": "inspect 08-file-catalog.md, K-122.md: When the KB is published/exported (a single self-contained file, e.g. at publish or on demand) (K K-122)"
+    },
+    "K-123": {
+      "status": "pending",
+      "next_action": "inspect 05-maintenance.md, K-123.md: When the curator wants to retrieve the KB instead of re-reading it (generate or refresh the Anki deck) (K K-123)"
+    },
+    "K-124": {
+      "status": "pending",
+      "next_action": "inspect check_transclusion.py, test_k124_transclusion_neutrality.py: When a project transcludes (includes by reference) a section into other documents and wants the single-source-of-truth guarantee (K K-124)"
+    },
+    "K-125": {
+      "status": "pending",
+      "next_action": "inspect 12-hypertext-navigation.md, kb_index.py: When the KB is indexed/regenerated (kb_index.py) so navigation works in both directions (K K-125)"
+    },
+    "K-126": {
+      "status": "pending",
+      "next_action": "inspect Dangerfile, kb_danger_gate.py: When a PR/branch is reviewed and the compliance state must be posted where the reviewer reads (inside the PR), not only as a red/green check log (K K-126)"
+    },
+    "K-127": {
+      "status": "pending",
+      "next_action": "inspect context-rules.yml, check_context_rules.py: The library's tooling/ is changed and deployed (K K-127)"
+    },
+    "K-128": {
+      "status": "pending",
+      "next_action": "inspect library-checks.yml, .pre-commit-config.yaml: Before a library commit and before the scheduled curator run (K K-128)"
+    },
+    "K-129": {
+      "status": "pending",
+      "next_action": "inspect check_layout.py, code_ai_precommit.py: Every new project's Step 5 (mechanical guard rails) (K K-129)"
+    },
+    "K-130": {
+      "status": "pending",
+      "next_action": "inspect code_ai_precommit.py, code_ai_consistency.py: Every new project's Step 5 (mechanical guard rails) (K K-130)"
+    },
+    "K-131": {
+      "status": "pending",
+      "next_action": "inspect RECIPE.md, pilot_rotation.py: A rotation declares the project done (K K-131)"
+    },
+    "K-132": {
+      "status": "pending",
+      "next_action": "inspect check_state.py, RECIPE.md: A project state.json is checked (code_ai_precommit.py / finish gate) (K K-132)"
+    },
+    "K-133": {
+      "status": "pending",
+      "next_action": "inspect check_layout.py, test_k133_agents_md_apply_gate.py: apply/init validation of an AGENTS.md-bearing tree (K K-133)"
+    },
+    "K-134": {
+      "status": "pending",
+      "next_action": "inspect pilot_variations.py, code_ai_sim.py: rotation preflight and end-of-run variation verdict (K K-134)"
+    },
+    "K-135": {
+      "status": "pending",
+      "next_action": "inspect pilot_rotation.py, test_k135_split_state_resolution.py: rotation evaluation, blind-quiz ground truth and evidence writing on a split project (K K-135)"
+    },
+    "K-136": {
+      "status": "pending",
+      "next_action": "inspect pilot_rotation.py, test_k136_chaos_verdict_capture.py: every pilot rotation run that applies a chaos variation (daily cron code-ai-pilot-rotacion, do_rotation) (K K-136)"
+    },
+    "K-137": {
+      "status": "pending",
+      "next_action": "inspect kb_research_brief.py, kb_neuro_brief.py: Before each neurociencia/tools curator run (K K-137)"
+    },
+    "K-138": {
+      "status": "pending",
+      "next_action": "inspect kb_correction_priority.py, 08-verification.md: each verification pass that must order the erroneous claims it found for correction (K K-138)"
+    },
+    "K-140": {
+      "status": "pending",
+      "next_action": "inspect K-140.md, 11-files-vs-database.md: A maintenance/consolidation pass must choose which entries to re-process next (K K-140)"
+    },
+    "K-141": {
+      "status": "pending",
+      "next_action": "inspect K-141.md, 11-files-vs-database.md: A consolidation pass would retrieve more than one entry of the same theme in a single pass (K K-141)"
+    },
+    "K-142": {
+      "status": "pending",
+      "next_action": "inspect K-142.md, 11-files-vs-database.md: A knowledge entry is created (scaffold) or its retrieval form changes (K K-142)"
+    },
+    "K-144": {
+      "status": "pending",
+      "next_action": "inspect kb_gap_metrics.py, test_k143_gap_metrics.py: Each maintenance pass over the library or a project that executes read/write/check tasks (K K-144)"
+    },
+    "K-145": {
+      "status": "pending",
+      "next_action": "inspect kb_gitlog.py, test_k145_gitlog_bootstrap.py: a prune/GC or audit pass on a library without knowledge/use-log.json that needs K-112's activation ranking before a real use log exists (K K-145)"
+    },
+    "K-146": {
+      "status": "pending",
+      "next_action": "inspect library-compliance.yml, negative.txt: every library commit (staged gate) and every push/PR (CI job 'compliance') (K K-146)"
+    },
+    "K-147": {
+      "status": "pending",
+      "next_action": "inspect docs-gates.yml, scaffold_kb.py: a new project is scaffolded (scaffold_kb.py) (K K-147)"
+    },
+    "K-148": {
+      "status": "pending",
+      "next_action": "inspect check_transclusion.py, test_k148_context_neutrality_lint.py: a transcluded fragment (knowledge/topics/ or tool/templates/) enters the build (K K-148)"
+    },
+    "K-149": {
+      "status": "pending",
+      "next_action": "inspect entry_frontmatter.py, entry.rego: any staged snapshot carrying knowledge/entries/ and policy/entry.rego is committed (pre-commit hook via tooling/library-pre-commit.sh and .pre-commit-config.yaml, and every kb-git.sh publication) (K K-149)"
+    },
+    "K-150": {
+      "status": "pending",
+      "next_action": "inspect check_secrets.py, test_k150_secret_gate.py: the library gate runs the whole suite (unittest discover tooling/tests), which includes test_k150_secret_gate.py; tooling/check_secrets.py is the invocable edge gate (--tree DIR | --diff | --paths FILES, rc 0 clean / 1 leak / 2 missing binary) (K K-150)"
+    },
+    "K-152": {
+      "status": "pending",
+      "next_action": "inspect check_tool_gate.py, test_k152_tool_gate.py: the library gate runs the whole suite (unittest discover tooling/tests), which includes test_k152_tool_gate.py; tooling/check_tool_gate.py is the invocable edge gate (evaluate --policy POLICY --tool T --action A [--operator WHO] [--ttl S] --receipts FILE, verify --receipts FILE, rc 0 allow / 1 deny / 2 usage or missing policy) (K K-152)"
+    },
+    "K-153": {
+      "status": "pending",
+      "next_action": "inspect code_ai_session_start.py, test_k153_decision_load.py: at the start of a session, via the harness's SessionStart injection point (same surface as K-080) (K K-153)"
+    },
+    "K-155": {
+      "status": "pending",
+      "next_action": "inspect kb_verifier_input.py, test_k155_verifier_input.py: Every non-trivial change that a fresh-thread verifier reviews (K K-155)"
+    },
+    "K-156": {
+      "status": "pending",
+      "next_action": "inspect check_write_tool_review.py, test_k156_write_tool_review.py: a write tool is added or changed: a new tool with action: write, a change to its identity or requires_approval, or a new transport that can reach a write tool (K K-156)"
+    },
+    "K-157": {
+      "status": "pending",
+      "next_action": "inspect check_letter_of_agency.py, test_k157_letter_of_agency.py: an adopting service or project receives a Letter of Agency to verify before admitting the agent (Present -> Verify of the K-157 handshake), or the v0.1 scope changes (K K-157)"
+    },
+    "K-158": {
+      "status": "pending",
+      "next_action": "inspect K-158.md, kb_consolidation.py: A consolidation pass completes (scheduler seal) on the library (K K-158)"
+    },
+    "K-161": {
+      "status": "pending",
+      "next_action": "inspect K-161.md, kb_consolidation.py: A consolidation pass is planned (kb_consolidation.py plan) on the library (K K-161)"
+    },
+    "K-162": {
+      "status": "pending",
+      "next_action": "inspect check_context_declaration.py, code_ai_context.py: the reading step of a task (code_ai_context.py --task) (K K-162)"
+    },
+    "K-163": {
+      "status": "pending",
+      "next_action": "inspect kb_store_separation.py, test_k163_store_separation.py: every library commit: the pre-commit hook runs the checker before the staged gate (K K-163)"
+    },
+    "K-164": {
+      "status": "pending",
+      "next_action": "inspect K-164.md, kb_closure_confidence.py: Before closing a task the agent records an estimated confidence (record) and, once the outcome is known, records the outcome; the gate (check) runs over the ledger so a malformed estimate cannot enter (K K-164)"
+    },
+    "K-179": {
+      "status": "pending",
+      "next_action": "inspect code_ai_precommit.py, check_decisions.py: Any commit in an AI module: the gate hook runs inside `git commit`, which exports GIT_DIR for that commit (K K-179)"
+    },
+    "K-213": {
+      "status": "pending",
+      "next_action": "inspect kb_env.py, requirements-test.txt: every gate run (pre-commit staged gate and scheduled loop runs) (K K-213)"
+    },
+    "K-214": {
+      "status": "pending",
+      "next_action": "inspect tool_metrics.py, ab_trial.py: Every finish, precommit, library-gate or library-loop tool invocation (K K-214)"
+    },
+    "K-289": {
+      "status": "pending",
+      "next_action": "inspect K-289.md, check_doc_freshness.py: a project installs .github/workflows/docs-gates.yml from tool/templates/docs-gates.yml (K K-289)"
+    }
+  },
   "blind_audit_required": true,
   "ai_repo": {
     "layout": "worktree",
@@ -22,5 +605,6 @@
     "entries": [],
     "commit_message_hint": null
   },
-  "synced_at": "2026-12-15T18:43:33+00:00"
+  "synced_at": "2026-12-15T18:43:33+00:00",
+  "run_dir": "runs/sin-identificador"
 }

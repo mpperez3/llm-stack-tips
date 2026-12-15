@@ -28,4 +28,5 @@ Base rule: one fact, one home; everything else links.
 - [`docs/glossary.md`](glossary.md) — Glossary. Missing `read_when`.
 - [`docs/requirements.md`](requirements.md) — Requirements. Read when: before adding a binding rule or a check to this project.
 - [`docs/style.md`](style.md) — Documentation style. Missing `read_when`.
+- [`docs/systems/agent-context.md`](systems/agent-context.md) — Agent context. Read when: before changing how the knowledge is organized, validated or committed.
 <!-- index:end -->
