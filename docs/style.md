@@ -1,3 +1,8 @@
+---
+read_when: "before writing or restructuring a document"
+tags: [style, documentation]
+---
+
 # Documentation style
 
 - One fact, one home. If a datum lives in two places, when one changes the other will lie.

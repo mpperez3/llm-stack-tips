@@ -1,3 +1,8 @@
+---
+read_when: "when a domain term is ambiguous or a new term enters the documentation"
+tags: [glossary, terminology]
+---
+
 # Glossary
 
 One line per term, with the project's **operational** definition (not the dictionary one).

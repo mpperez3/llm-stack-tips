@@ -8,8 +8,8 @@ One line per document. Update it in the same change that creates or archives a d
 | --- | --- |
 | Understand the project in 5 minutes | `../AGENTS.md` |
 | Know where we are today | `../.memory-bank/active-context.md` |
-| Touch <area 1> | `systems/<area-1>.md` |
-| Touch the <flow> flows | `flows/<flow>.md` |
+| Touch how agents find and update the knowledge | `systems/agent-context.md` |
+| Add or change a documented rule | `requirements.md` |
 | Change architecture or dependencies | `architecture/decisions/` (only `accepted`) |
 | Reuse a domain term | `glossary.md` |
 | Read the first decision | `architecture/decisions/ADR-001-project-memory.md` |
@@ -20,13 +20,13 @@ Base rule: one fact, one home; everything else links.
 
 <!-- index:start -->
 - [`docs/architecture/decisions/ADR-001-project-memory.md`](architecture/decisions/ADR-001-project-memory.md) — ADR-001: Tips live as findings in the AI module. Read when: you are about to add, move or restructure a tip entry.
-- [`docs/constitution.md`](constitution.md) — Project constitution. Missing `read_when`.
+- [`docs/constitution.md`](constitution.md) — Project constitution. Read when: before amending a principle or a quality gate of this project.
 - [`docs/findings/baseline-v2-plestream.md`](findings/baseline-v2-plestream.md) — Finding: baseline v2-plestream Qwen4-35B-A3B en RTX 3070 Ti. Read when: antes de comparar rendimiento de Qwen4-35B-A3B o de cambiar args del servicio llamampere-qwen4.
 - [`docs/findings/bf16-no-vale.md`](findings/bf16-no-vale.md) — Finding: BF16 engram no vale la pena. Read when: antes de elegir BF16 para la tabla engram o de gastar disco/NVMe en una tabla más grande.
 - [`docs/findings/engram-mix-and-match.md`](findings/engram-mix-and-match.md) — Finding: swap de tabla engram sin tocar el quant base (mix and match). Read when: antes de intercambiar la tabla engram de un quant o de tocar el split header.
 - [`docs/findings/engram-q8-0.md`](findings/engram-q8-0.md) — Finding: usar la tabla engram Q8_0 en Qwen4-35B-A3B. Read when: antes de cambiar la precisión de la tabla engram (--ple) o de tocar service-qwen4.sh.
-- [`docs/glossary.md`](glossary.md) — Glossary. Missing `read_when`.
+- [`docs/glossary.md`](glossary.md) — Glossary. Read when: when a domain term is ambiguous or a new term enters the documentation.
 - [`docs/requirements.md`](requirements.md) — Requirements. Read when: before adding a binding rule or a check to this project.
-- [`docs/style.md`](style.md) — Documentation style. Missing `read_when`.
+- [`docs/style.md`](style.md) — Documentation style. Read when: before writing or restructuring a document.
 - [`docs/systems/agent-context.md`](systems/agent-context.md) — Agent context. Read when: before changing how the knowledge is organized, validated or committed.
 <!-- index:end -->

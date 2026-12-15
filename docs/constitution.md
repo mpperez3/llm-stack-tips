@@ -1,3 +1,8 @@
+---
+read_when: "before amending a principle or a quality gate of this project"
+tags: [constitution, principles, governance]
+---
+
 # Project constitution
 
 Version: 1.0.0 · Ratified: 2026-12-15
