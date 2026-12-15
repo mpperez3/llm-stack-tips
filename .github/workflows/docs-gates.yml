@@ -1,0 +1,171 @@
+# .github/workflows/docs-gates.yml
+# Docs-as-code gate: the STRUCTURE (the four objective gates) is what this
+# workflow declares; the TOOLS inside each gate are interchangeable.
+# Install it as .github/workflows/docs-gates.yml and keep the four gate jobs
+# even when you swap the checkers (K-147, K-204).
+#
+#   gate1  links & structure on docs          (blocks merge)
+#   gate2  prose style, error level only      (blocks merge on errors)
+#   gate3  freshness: last_reviewed window    (blocks merge on stale critical pages)
+#   gate4  doc/code coupling, v0 warning      (does not block yet)
+#
+# The fifth gate (does the prose still match shipped code) is a human review
+# item on purpose: no linter reads the system the document describes.
+name: docs-gates
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  gate1-links-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Structure (markdownlint over the docs root)
+        run: |
+          npm install -g markdownlint-cli2 >/dev/null
+          markdownlint-cli2 --quiet "AGENTS.md" "docs/**/*.md"
+      - name: Links (lychee over the docs root)
+        uses: lycheeverse/lychee-action@v1
+        with:
+          arguments: "--max-concurrency 8 --include 'AGENTS.md|docs/'"
+  gate2-prose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prose checker wired?
+        run: |
+          if [ -f .vale.ini ] || [ -f .proselintrc ]; then exit 0; fi
+          echo "::error::Gate 2 (prose) has no checker wired: add .vale.ini (Vale) or .proselintrc (proselint). A gate with no checker is not a gate."
+          exit 1
+      - name: Vale (if configured)
+        run: |
+          [ -f .vale.ini ] || exit 0
+          npm install -g vale >/dev/null
+          vale "AGENTS.md" "docs/**/*.md"
+      - name: proselint (if configured)
+        run: |
+          [ -f .proselintrc ] || exit 0
+          python3 -m pip install proselint >/dev/null
+          proselint "AGENTS.md" "docs/**/*.md"
+  gate3-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Critical pages reviewed within the window
+        env:
+          FRESHNESS_WINDOW_DAYS: '90'
+          CRITICAL_PAGES: 'docs/systems/ docs/flows/'
+        run: |
+          python3 - <<'PY'
+          import datetime, os, re, subprocess, sys
+          today = datetime.date.today()
+          window = int(os.environ.get("FRESHNESS_WINDOW_DAYS", "90"))
+          roots = (os.environ.get("CRITICAL_PAGES",
+                                 "docs/systems/ docs/flows/")).split()
+
+          def last_commit(path):
+              try:
+                  r = subprocess.run(
+                      ["git", "log", "-1", "--format=%cs", "--", path],
+                      capture_output=True, text=True, timeout=15)
+              except (OSError, subprocess.SubprocessError):
+                  return ""
+              return r.stdout.strip() if r.returncode == 0 else ""
+
+          stale, untracked, drift, checked = [], [], [], 0
+          for root in roots:
+              if not os.path.isdir(root):
+                  continue
+              for dirpath, _dirs, files in os.walk(root):
+                  for name in files:
+                      if not name.endswith(".md"):
+                          continue
+                      path = os.path.join(dirpath, name)
+                      text = open(path, encoding="utf-8").read()
+                      m = re.search(r"^last_reviewed:\s*(\d{4}-\d{2}-\d{2})",
+                                   text, re.M)
+                      if not m:
+                          untracked.append(path)
+                          continue
+                      reviewed = datetime.date.fromisoformat(m.group(1))
+                      age = (today - reviewed).days
+                      checked += 1
+                      if age > window:
+                          stale.append((path, reviewed.isoformat(), age))
+                      # K-289: a declared dependency committed after the
+                      # review baseline is drift, not a judgement call.
+                      baseline = max(reviewed.isoformat(),
+                                     last_commit(path) or reviewed.isoformat())
+                      deps = re.search(r"^depends_on:\s*\[([^\]]*)\]", text, re.M)
+                      for dep in ([d.strip().strip("\"'") for d in
+                                   deps.group(1).split(",") if d.strip()]
+                                  if deps else []):
+                          when = last_commit(dep)
+                          if when and when > baseline:
+                              drift.append((path, dep, when))
+          for path in untracked:
+              print(f"untracked (no last_reviewed): {path}")
+          if stale:
+              for path, reviewed, age in stale:
+                  print(f"::error::stale critical page {path}: "
+                        f"last_reviewed {reviewed} is {age} days old "
+                        f"(window {window} days)")
+              print(f"{len(stale)} stale critical page(s): re-review them or "
+                    f"bump last_reviewed in the same PR")
+              sys.exit(1)
+          if drift:
+              for path, dep, when in drift:
+                  print(f"::error::stale dependency {path}: {dep} changed "
+                        f"at {when}, after the document baseline")
+              print(f"{len(drift)} dependency drift(s): re-review the document "
+                    f"or update depends_on")
+              sys.exit(1)
+          print(f"freshness: {checked} critical page(s) inside the {window}-day "
+                f"window, {len(untracked)} untracked, {len(drift)} drift")
+          PY
+  gate4-doc-code-coupling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Watched code changed without docs (v0, warning)
+        env:
+          WATCHED_CODE: 'src lib app cli pkg'
+          DOCS_PREFIX: 'docs/|AGENTS\.md'
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+          base = "origin/" + os.environ["GITHUB_BASE_REF"]
+          changed = subprocess.run(
+              ["git", "diff", "--name-only", base + "...HEAD"],
+              capture_output=True, text=True, check=True).stdout.splitlines()
+          watch = os.environ.get("WATCHED_CODE", "src lib app cli pkg")
+          docs = re.compile(os.environ.get("DOCS_PREFIX", r"docs/|AGENTS\.md"))
+          code_changed = [c for c in changed if any(c.startswith(w + "/")
+                                                     for w in watch.split())]
+          docs_touched = [c for c in changed if docs.search(c)]
+          if code_changed and not docs_touched:
+              for c in code_changed[:10]:
+                  print(f"::warning::watched code changed without docs: {c}")
+              print("::warning::update the matching docs in this PR or justify "
+                    "the absence in the review (v0: warning only)")
+          else:
+              print(f"coupling: {len(code_changed)} watched code change(s), "
+                    f"{len(docs_touched)} doc change(s)")
+          PY

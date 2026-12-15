@@ -1,43 +1,58 @@
 #!/usr/bin/env bash
-# add_tip.sh <slug> "<título>" — scaffolds a tip, updates INDEX.md, commits and pushes.
-# Uso: ./add_tip.sh engram-q8-0 "Usar tabla engram Q8_0"
+# add_tip.sh <slug> "<title>" - scaffolds a finding, regenerates the index, commits both histories.
+# Usage: ./add_tip.sh engram-q8-0 "Use the engram Q8_0 table"
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")" && pwd)"
-SLUG="${1:?falta slug}"; TITLE="${2:?falta título}"
-N=$(ls "$REPO/tips" 2>/dev/null | grep -oE '^[0-9]+' | sort -n | tail -1 || echo 0)
-NUM=$(printf "%03d" $((N + 1)))
-FECHA=$(date +%F)
-cat > "$REPO/tips/$NUM-$SLUG.md" <<EOF
+SLUG="${1:?missing slug}"; TITLE="${2:?missing title}"
+# The knowledge lives in the AI module when the split is done, else in the project.
+if [ -d "$REPO/.agents/docs" ]; then KB="$REPO/.agents"; else KB="$REPO"; fi
+FIND="$KB/docs/findings"
+mkdir -p "$FIND"
+N=$(ls "$FIND" 2>/dev/null | grep -oE '^FIND-[0-9]+' | grep -oE '[0-9]+' | sort -n | tail -1 || true)
+N=${N:-0}
+NUM=$(printf "%03d" $((10#$N + 1)))
+ID="FIND-$NUM"
+DATE=$(date +%F)
+FILE="$FIND/$SLUG.md"
+if [ -e "$FILE" ]; then echo "ERROR: $FILE already exists" >&2; exit 1; fi
+cat > "$FILE" <<EOF
 ---
-fecha: $FECHA
-fuente: (completar: URL o medición propia)
-estado: referencia
+id: $ID
+doc_kind: reference
+date: $DATE
+confidence: medium
+scope: (repo | dataset | provider | version)
+read_when: "(the moment this finding must be read)"
 tags: []
 ---
 
-# Tip $NUM: $TITLE
+# Finding: $TITLE
 
-## Qué se probó
+- **Author**: (who established it)
+- **Scope**: (where exactly it applies)
+- **Estado**: referencia
+- **Fuente**: (URL or own measurement)
 
-(completar)
+## Afirmación
 
-## Qué se midió
+(what we know now and did not before, one sentence)
 
-(completar: cifras de bench_lever.py u otra medición)
+## Método
 
-## Veredicto
+(how it was established: experiment, query, primary source, repetitions)
 
-(completar: promover / descartar / referencia)
+## Evidencia
+
+- (command) -> (result)
+
+## Implicación
+
+(what changes in the work from now on)
 EOF
-# actualizar INDEX.md
-ROW="| $NUM | $TITLE | referencia | $FECHA |"
-if grep -q "^| $NUM |" "$REPO/INDEX.md"; then
-  sed -i "s|^| $NUM |.*|$ROW|" "$REPO/INDEX.md"
+python3 "$HOME/.hermes/scripts/code_ai_index.py" "$REPO" >/dev/null 2>&1 || true
+if [ -x "$HOME/.hermes/scripts/code_ai_commit.py" ] || [ -f "$HOME/.hermes/scripts/code_ai_commit.py" ]; then
+  python3 "$HOME/.hermes/scripts/code_ai_commit.py" "$REPO" --both --message "tip $NUM: $TITLE"
 else
-  echo "$ROW" >> "$REPO/INDEX.md"
+  echo "NOTE: no code_ai_commit.py found; commit manually."
 fi
-cd "$REPO"
-git add -A
-git -c user.name="Hermes Agent" -c user.email="hermes@localhost" commit -m "tip $NUM: $TITLE" >/dev/null
-git push -q origin main 2>/dev/null || echo "AVISO: commit local OK, push falló (reintentar después)"
-echo "OK: tips/$NUM-$SLUG.md (+INDEX), commit y push."
+echo "OK: $FILE (+ index). Push with: code_ai_commit.py . --both --push --message ..."

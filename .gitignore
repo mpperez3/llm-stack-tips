@@ -1,0 +1,7 @@
+# artefactos de mantenimiento y respaldos
+.code-ai/runs/
+*.bak-*
+__pycache__/
+.pytest_cache/
+*.pyc
+.env

@@ -1,0 +1,42 @@
+# .pre-commit-config.yaml — mechanical checks belong here, not in AGENTS.md.
+# Order: from project-breaking to cosmetic.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      # 1) Schema of the project memory (ADRs, findings, live state).
+      - id: check-doc-schema
+        name: validate docs/ and .memory-bank/ schema
+        entry: python3 ~/.hermes/skills/project-memory-for-agents/scripts/check_doc_schema.py .
+        language: system
+        pass_filenames: false
+        files: ^(docs/|.memory-bank/|AGENTS\.md)
+
+      # 2) Dead links (requires lychee installed).
+      - id: lychee
+        name: dead links in documentation
+        entry: lychee --offline --no-progress
+        language: system
+        files: \.md$
+
+      # 3) Markdown shape (markdownlint-cli2 installed globally or via npx).
+      - id: markdownlint
+        name: markdownlint
+        entry: markdownlint-cli2
+        language: system
+        files: \.md$
+
+      # 4) Prose (optional: requires vale installed and a .vale.ini).
+      - id: vale
+        name: vale (voice and terminology)
+        entry: vale --minAlertLevel=error
+        language: system
+        files: \.md$
