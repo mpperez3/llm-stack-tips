@@ -44,3 +44,28 @@ python3 ~/.hermes/scripts/code_ai_commit.py . --both --message "tip NNN: <title>
 ```
 
 `code_ai_split.py . --check` verifies the layout at any time.
+
+<!-- ai-module:begin (generado por code_ai_split.py --write) -->
+## The agent's knowledge lives in its own module
+
+The rules, decisions, memory and skills this project's agent uses are **not** in this
+repository: they live on the `ai` branch of this same project, mounted here as a git
+worktree under `.agents/`. Two histories, one working tree.
+
+```bash
+# on this machine (the knowledge repo already exists in the pool)
+git -C /home/nas_admin/.hermes/kb-git/llm-stack-tips-ai.git worktree add .agents ai
+
+# on a new machine: clone the project, then mount the branch
+git clone git@github.com:mpperez3/llm-stack-tips.git /tmp/project && cd /tmp/project
+git -C /tmp/project worktree add --detach .agents ai
+```
+
+Read `.agents/AGENTS.md` first; the root `AGENTS.md` is only a pointer.
+If `.agents/` disappears (`git clean -xdf`), remount it with `--force`; if you moved the
+project, repair the link with `git -C .agents worktree repair`.
+
+Only code and data live here. One command commits both sides, each to its own history:
+`python3 ~/.hermes/scripts/code_ai_commit.py . --both --message "type(scope): …"`,
+which writes the knowledge to the `ai` branch and the code to the project branch.
+<!-- ai-module:end -->
