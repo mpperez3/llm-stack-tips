@@ -6,7 +6,7 @@ Project memory for **llm-stack-tips** (max 200 lines; target 80-120). Commands f
 
 | Action | Command |
 | --- | --- |
-| Add a tip | `./add_tip.sh <slug> "<title>"` (creates the finding, regenerates the index, commits) |
+| Add a tip | `./add_tip.sh <slug> "<title>"` from the project root (creates the finding, regenerates the index, commits) |
 | Regenerate the docs index | `python3 ~/.hermes/scripts/code_ai_index.py .` |
 | Validate the whole memory | `python3 ~/.hermes/scripts/code_ai_precommit.py .` |
 | Check the AI module layout | `python3 ~/.hermes/scripts/code_ai_split.py . --check` |
