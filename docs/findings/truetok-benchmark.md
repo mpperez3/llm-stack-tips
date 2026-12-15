@@ -3,30 +3,39 @@ id: FIND-005
 doc_kind: reference
 date: 2026-12-15
 confidence: medium
-scope: (repo | dataset | provider | version)
-read_when: "(the moment this finding must be read)"
-tags: []
+scope: truetok v0.x (chenwainuo/truetok); leaderboard publicado en RTX 5090, Qwen4-35B-A3B 4-bit tier 2M
+read_when: "Al comparar engines de inferencia local (llamAmpere, Strata, Basalt, QEngine) o al elegir método de benchmark para el stack"
+tags: [benchmark, truetok, qwen4, engines, gpu]
+language: es
 ---
 
-# Finding: truetok: benchmark honesto y verificable de engines LLM locales
+# Finding: truetok es un benchmark honesto y verificable de engines LLM locales
 
-- **Author**: (who established it)
-- **Scope**: (where exactly it applies)
+- **Author**: chenwainuo (repo) + Hermes (evaluación 2026-12-15)
+- **Scope**: cualquier engine que exponga OpenAI `/v1/chat/completions` SSE; cifras del leaderboard son de RTX 5090
 - **Estado**: referencia
-- **Fuente**: (URL or own measurement)
+- **Fuente**: https://truetok.dev/?gpu=5090&tier=2m + https://github.com/chenwainuo/truetok
 
 ## Afirmación
 
-(what we know now and did not before, one sentence)
+`truetok` benchmarkiza cualquier engine local vía OpenAI SSE y emite receipts sellados SHA-256 con reglas anti-gaming (cache cold/warm separado, TTFR/TTFT/TTFA honestos, paridad greedy spec-on/off, 4 regímenes de decode), lo que permite comparar engines con evidencia verificable en vez de screenshots.
 
 ## Método
 
-(how it was established: experiment, query, primary source, repetitions)
+Lectura de la fuente primaria (repo GitHub + leaderboard publicado) el 2026-12-15; no se ha corrido contra nuestros engines aún.
 
 ## Evidencia
 
-- (command) -> (result)
+- Leaderboard publicado (RTX 5090, Qwen4-35B-A3B 4-bit, tier 2M): QEngine 83.3% Q · 584 tok/s; Strata 82.5% · 289; Basalt 81.8% · 835; qwen4_fast 80.5% · 912 (más rápido); BF16 anchor 79.5% · 303.
+- Repo: Python 3.10+ stdlib, cero dependencias, MIT; 50 commits, 4 stars, 1 fork (adopción mínima).
+- Matriz de diagnóstico: `hard_prose` sube + `0-DIFF` + `QUALITY-PASS` = ganancia real de kernel; `fresh_code` sube solo = win del drafter; `CACHE-TAINTED`/`LOSSY-SPEC` = atajo no lossy.
 
 ## Implicación
 
-(what changes in the work from now on)
+- Las cifras del leaderboard NO transfieren a nuestra 3070 Ti 8 GB ni a la 4090: son referencia de calidad relativa entre engines, no de velocidad local.
+- El valor real es el harness: se puede correr contra `llamampere-qwen4` (:8200) y futuros engines para recibir receipts honestos sellados, encajando con el criterio de la KB (medir antes de promover).
+- Caveat de adopción: repo muy nuevo; la metodología es sólida pero hay que verificar receipts propios antes de fiarse.
+
+## Related
+
+- FIND-004 (baseline v2-plestream): el engine local que se compararía con truetok.

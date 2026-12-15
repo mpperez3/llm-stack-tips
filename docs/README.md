@@ -25,7 +25,7 @@ Base rule: one fact, one home; everything else links.
 - [`docs/findings/bf16-no-vale.md`](findings/bf16-no-vale.md) — Finding: BF16 engram no vale la pena. Read when: antes de elegir BF16 para la tabla engram o de gastar disco/NVMe en una tabla más grande.
 - [`docs/findings/engram-mix-and-match.md`](findings/engram-mix-and-match.md) — Finding: swap de tabla engram sin tocar el quant base (mix and match). Read when: antes de intercambiar la tabla engram de un quant o de tocar el split header.
 - [`docs/findings/engram-q8-0.md`](findings/engram-q8-0.md) — Finding: usar la tabla engram Q8_0 en Qwen4-35B-A3B. Read when: antes de cambiar la precisión de la tabla engram (--ple) o de tocar service-qwen4.sh.
-- [`docs/findings/truetok-benchmark.md`](findings/truetok-benchmark.md) — Finding: truetok: benchmark honesto y verificable de engines LLM locales. Read when: (the moment this finding must be read).
+- [`docs/findings/truetok-benchmark.md`](findings/truetok-benchmark.md) — Finding: truetok es un benchmark honesto y verificable de engines LLM locales. Read when: Al comparar engines de inferencia local (llamAmpere, Strata, Basalt, QEngine) o al elegir método de benchmark para el stack.
 - [`docs/glossary.md`](glossary.md) — Glossary. Read when: when a domain term is ambiguous or a new term enters the documentation.
 - [`docs/references/adahermes-tips-2026-12-15.md`](references/adahermes-tips-2026-12-15.md) — Tips del stack LLM recibidos de AdaHermes (2026-12-15). Read when: antes de tocar TLS del stack LLM, llama.cpp/llama-cpp-python, vLLM o el almacenamiento de modelos.
 - [`docs/requirements.md`](requirements.md) — Requirements. Read when: before adding a binding rule or a check to this project.
