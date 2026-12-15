@@ -26,6 +26,7 @@ Base rule: one fact, one home; everything else links.
 - [`docs/findings/engram-mix-and-match.md`](findings/engram-mix-and-match.md) — Finding: swap de tabla engram sin tocar el quant base (mix and match). Read when: antes de intercambiar la tabla engram de un quant o de tocar el split header.
 - [`docs/findings/engram-q8-0.md`](findings/engram-q8-0.md) — Finding: usar la tabla engram Q8_0 en Qwen4-35B-A3B. Read when: antes de cambiar la precisión de la tabla engram (--ple) o de tocar service-qwen4.sh.
 - [`docs/glossary.md`](glossary.md) — Glossary. Read when: when a domain term is ambiguous or a new term enters the documentation.
+- [`docs/references/adahermes-tips-2026-12-15.md`](references/adahermes-tips-2026-12-15.md) — Tips del stack LLM recibidos de AdaHermes (2026-12-15). Read when: antes de tocar TLS del stack LLM, llama.cpp/llama-cpp-python, vLLM o el almacenamiento de modelos.
 - [`docs/requirements.md`](requirements.md) — Requirements. Read when: before adding a binding rule or a check to this project.
 - [`docs/style.md`](style.md) — Documentation style. Read when: before writing or restructuring a document.
 - [`docs/systems/agent-context.md`](systems/agent-context.md) — Agent context. Read when: before changing how the knowledge is organized, validated or committed.
