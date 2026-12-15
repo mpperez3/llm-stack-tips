@@ -608,7 +608,7 @@
   "synced_at": "2026-12-15T18:43:33+00:00",
   "run_dir": "runs/sin-identificador",
   "last_finish": {
-    "at": "2026-12-15T18:56:20+00:00",
+    "at": "2026-12-15T18:57:08+00:00",
     "ok": true,
     "checks": {
       "state_reconciled": true,
