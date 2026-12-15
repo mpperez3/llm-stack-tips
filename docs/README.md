@@ -26,5 +26,6 @@ Base rule: one fact, one home; everything else links.
 - [`docs/findings/engram-mix-and-match.md`](findings/engram-mix-and-match.md) — Finding: swap de tabla engram sin tocar el quant base (mix and match). Read when: antes de intercambiar la tabla engram de un quant o de tocar el split header.
 - [`docs/findings/engram-q8-0.md`](findings/engram-q8-0.md) — Finding: usar la tabla engram Q8_0 en Qwen4-35B-A3B. Read when: antes de cambiar la precisión de la tabla engram (--ple) o de tocar service-qwen4.sh.
 - [`docs/glossary.md`](glossary.md) — Glossary. Missing `read_when`.
+- [`docs/requirements.md`](requirements.md) — Requirements. Read when: before adding a binding rule or a check to this project.
 - [`docs/style.md`](style.md) — Documentation style. Missing `read_when`.
 <!-- index:end -->

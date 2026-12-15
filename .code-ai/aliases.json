@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "note": "Words the owner actually uses -> the term the documentation uses. Used by the reading plan.",
+  "aliases": {
+    "tip": "finding",
+    "tips": "findings",
+    "tabla": "engram table",
+    "tabla engram": "engram table",
+    "benchmark": "baseline",
+    "medicion": "evidence",
+    "medición": "evidence",
+    "modelo": "qwen4",
+    "servicio": "llamampere-qwen4"
+  }
+}

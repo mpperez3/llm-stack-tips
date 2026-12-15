@@ -7,11 +7,11 @@ Project memory for **llm-stack-tips** (max 200 lines; target 80-120). Commands f
 | Action | Command |
 | --- | --- |
 | Add a tip | `./add_tip.sh <slug> "<title>"` (creates the finding, regenerates the index, commits) |
-| Regenerate the docs index | `python3 /home/nas_admin/.hermes/scripts/code_ai_index.py .` |
-| Validate the whole memory | `python3 /home/nas_admin/.hermes/scripts/code_ai_precommit.py .` |
-| Check the AI module layout | `python3 /home/nas_admin/.hermes/scripts/code_ai_split.py . --check` |
-| Check a document's schema | `python3 /home/nas_admin/.hermes/skills/project-memory-for-agents/scripts/check_doc_schema.py .` |
-| Commit both histories | `python3 /home/nas_admin/.hermes/scripts/code_ai_commit.py . --both --message "type(scope): ..."` (add `--push` to send both refs) |
+| Regenerate the docs index | `python3 ~/.hermes/scripts/code_ai_index.py .` |
+| Validate the whole memory | `python3 ~/.hermes/scripts/code_ai_precommit.py .` |
+| Check the AI module layout | `python3 ~/.hermes/scripts/code_ai_split.py . --check` |
+| Check a document's schema | `python3 ~/.hermes/skills/project-memory-for-agents/scripts/check_doc_schema.py .` |
+| Commit both histories | `python3 ~/.hermes/scripts/code_ai_commit.py . --both --message "type(scope): ..."` (add `--push` to send both refs) |
 
 Per-machine prerequisite: these tools live in `~/.hermes/scripts` on this host (Hermes profile
 `default`). Nothing else is needed to read the repository.

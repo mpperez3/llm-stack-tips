@@ -15,7 +15,7 @@ tags: [memory, docs, decisions, findings]
 
 ## Context
 
-The repository started as `tips/NNN-slug.md` plus a root `INDEX.md`, maintained by `add_tip.sh`.
+The repository started as a flat `tips/` directory plus a root `INDEX.md`, maintained by `add_tip.sh`.
 That shape keeps documentation outside the project-memory catalogue, has no retrieval keys
 (`read_when`, `tags`), and mixes generated index rows with knowledge in the same commit.
 

@@ -1,17 +1,26 @@
 {
- "library_commit": "pending",
- "standard_version": "3.9",
- "mode": "scaffolded",
- "applied_at": "2026-12-15T18:30:48+00:00",
- "entries_applied": [],
- "entry_outcomes": {},
- "blind_audit_required": true,
- "ai_repo": {
-  "layout": "worktree",
-  "path": ".agents",
-  "branch": "ai",
-  "git_dir": "/home/nas_admin/.hermes/kb-git/llm-stack-tips-ai.git",
-  "work_tree": "/home/nas_admin/compartida/llm-stack-tips",
-  "remote": "git@github.com:mpperez3/llm-stack-tips.git"
- }
+  "library_commit": "5b53e290c9995cf9ee2d4a1bdb13ba38b9c28e90",
+  "standard_version": "3.9",
+  "mode": "A-linked",
+  "applied_at": "2026-12-15T18:43:33+00:00",
+  "entries_applied": [],
+  "entry_outcomes": {},
+  "blind_audit_required": true,
+  "ai_repo": {
+    "layout": "worktree",
+    "path": ".agents",
+    "branch": "ai",
+    "git_dir": "/home/nas_admin/.hermes/kb-git/llm-stack-tips-ai.git",
+    "work_tree": "/home/nas_admin/compartida/llm-stack-tips",
+    "remote": "git@github.com:mpperez3/llm-stack-tips.git"
+  },
+  "last_maintenance": {
+    "run": "sin-identificador",
+    "date": "2026-12-15T18:43:33+00:00",
+    "library_commit": "5b53e290c9995cf9ee2d4a1bdb13ba38b9c28e90",
+    "standard_version": "3.9",
+    "entries": [],
+    "commit_message_hint": null
+  },
+  "synced_at": "2026-12-15T18:43:33+00:00"
 }
