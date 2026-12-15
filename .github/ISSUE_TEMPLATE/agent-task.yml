@@ -1,0 +1,21 @@
+name: Agent task
+description: A task for a coding agent
+labels: [agent-task]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What must be true when the task is done (verifiable).
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Files, documents (FIND-NNN / ADR-NNN) or commands the agent needs.
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      description: The command that proves it, or the document that must exist.
