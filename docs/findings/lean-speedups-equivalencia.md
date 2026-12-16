@@ -39,6 +39,10 @@ Lectura de la fuente primaria y del eco técnico (AGI Hunt detalla las optimizac
 - **Lo transferible es el método**: pedir el cambio con el recibo de invariantes conservadas y su límite declarado. En esta caja se aplica sin Lean, contrastando contra una medición (KLD / 0-ULP / calidad 14), que es lo que hicieron FIND-010/011/012.
 - El valor de Lean es disciplinar el cuidado, no descubrir la optimización: coincide con la lectura del usuario en su PD.
 
+## Verificación
+
+Búsqueda literal sobre las fuentes guardadas (eco de AGI Hunt y señal de VQV.me, leídas en esta sesión): la lista de cinco optimizaciones aparece en el texto de AGI Hunt ("keep the 11.52GB embedding table on disk and fetch only needed rows; GPU graph replay…; fused Metal kernels…; sparse attention…; paired speculative decoding with verification"), y los conteos de las pruebas ("21 Lean files, 2,260 lines, 101 declaration checks, no `sorry` and no custom axioms") también. La ausencia de Lean en esta caja es búsqueda literal sobre el PATH (`which lean elan lake` → "Lean NO instalado"), no suposición (K-055).
+
 ## Related
 
 - FIND-006 (engram sensitive/streameado): la optimización (1) verificada en detalle.
