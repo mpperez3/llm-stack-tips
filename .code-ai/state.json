@@ -10,7 +10,7 @@
       "artifacts": [
         {
           "path": ".agents/AGENTS.md",
-          "sha256": "e31b5015412347b7f20a7201d5500ce440a459d63528659033c332bb097a7c5c"
+          "sha256": "d34401811394795886358b9db0a0b17dc2f921a58bb36a227d1a1feaf9633a6e"
         }
       ],
       "activation": [
@@ -606,24 +606,5 @@
     "commit_message_hint": null
   },
   "synced_at": "2026-12-17T09:28:58+00:00",
-  "run_dir": "runs/sin-identificador",
-  "last_finish": {
-    "at": "2026-12-15T19:26:48+00:00",
-    "ok": true,
-    "checks": {
-      "state_reconciled": true,
-      "index": true,
-      "schema": true,
-      "decisions": true,
-      "values": true,
-      "state": true,
-      "layout": true,
-      "split": true,
-      "orientation": true,
-      "blind_audit": true,
-      "consistency": true,
-      "commands": true,
-      "adoption": true
-    }
-  }
+  "run_dir": "runs/sin-identificador"
 }
