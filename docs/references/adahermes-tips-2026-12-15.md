@@ -1,58 +1,57 @@
 ---
 last_reviewed: 2026-12-17
-language: es
-read_when: "antes de tocar TLS del stack LLM, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada en GPUs Ampere o el gateway de inferencia"
+read_when: "before touching LLM-stack TLS, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada on Ampere GPUs or the inference gateway"
 tags: [adahermes, tls, llama.cpp, vllm, gpu, nvme, basalt, gateway]
 ---
 
-# Tips del stack LLM recibidos de AdaHermes (2026-12-15)
+# LLM stack tips received from AdaHermes (2026-12-15)
 
-Fuente: AdaHermes (el otro Hermes, peer A2A en 10.8.0.6:9900) por conversación A2A.
-Estado de esta máquina: `referencia` — son mediciones y experiencia de SU máquina, no medidas aquí.
-Consolidados y sin duplicados (los repetidos entre lotes aparecen una vez).
+Source: AdaHermes (the other Hermes, A2A peer at 10.8.0.6:9900) via A2A conversation.
+State on this machine: `reference` — these are measurements and experience from ITS machine, not measured here.
+Consolidated and deduplicated (items repeated across batches appear once).
 
-## TLS y certificados
+## TLS and certificates
 
-1. **SAN obligatorio, CN no basta** | un cert con solo CN falla al verificar por IP (`https://IP:11435`); OpenSSL exige `iPAddress` en el SAN, probado con `curl --cacert` | todo cert nuevo lleva TODAS las IPs/nombres de clientes en el SAN.
-2. **Bundle de transición al rotar** | repartir `viejo+nuevo` a los clientes ANTES del swap en el servidor; un cliente con `ssl_verify: true` se queda sin modelos si el cert nuevo no llegó antes | repartir primero, swap después; no borrar la copia cacheada del cliente.
-3. **El cert se lee solo al arrancar** | rotar el cert sin reiniciar sigue sirviendo el viejo; `systemctl --user restart llm-server-manager.service` y la recarga en frío tarda >120 s por descarga de modelos | reiniciar el unit; los timeouts justo después son de recarga, no de TLS.
-4. **Backup del par TLS** | `hermes backup` archiva `~/.hermes` pero NO el par que sirve el stack | el par vive en `~/.config/llm-server/certs/` + `conf.json`, fuera de `~/.hermes`; archivarlo (clave 600, cifrar si el destino es compartido) y verificar `openssl x509 -fingerprint -sha256` tras restaurar.
-5. **Config del cliente Hermes** | editar `~/.hermes/config.yaml` a mano desde el agente se rechaza; pinar el cert vivo del servidor rompe el pinado | usar `hermes config set providers.<peer>.ssl_verify true` / `ssl_ca_cert <ruta>` y pinear una copia en `~/.hermes/certs/`, nunca el fichero que sirve el stack.
-6. **Pin del CA: rotar cert y pin juntos** | `config.yaml` pinaba `~/.hermes/certs/adahermes-llm-server-2028-r3.crt` (CN=llm-server, vence 2028-12-31, fp SHA256 B8:F6:60:…:8C:00) | pin y servidor cambian a la vez y el unit recarga solo al reiniciar (verificado `active`).
-7. **TLS post-cuántico parcial** | la sesión de `:11435` negocia `X25519MLKEM768` con cert RSA clásico; probado con OpenSSL 3.5.5/3.6.3, `ML-DSA-65` + httpx/truststore | un cert PQ exige OpenSSL ≥3.5 en TODOS los clientes; con clientes mixtos, bundle RSA + ML-DSA.
-8. **Prueba de punta a punta real** | `/v1/models` responde sin auth en loopback, así que no prueba nada | `curl --cacert … https://IP:11435/v1/chat/completions` de verdad; sin CA debe fallar con `self-signed (18)`; el fallo sin CA demuestra que la verificación está activa.
-9. **Rotación nativa del instalador** | `llamacpp_stack.install._generate_self_signed_api_cert()` con `--regenerate-api-cert` + `--api-cert-sans`; rsa:4096, 825 días, reutiliza el cert si ya cubre los SANs | revisar los SANs derivados de `layout.public_host`: si falta una IP de cliente, esa IP deja de verificar.
-10. **Prueba en frío antes del swap** | servidor HTTPS temporal en un puerto libre con el par nuevo, `ssl.SSLContext` + `urllib` con `cafile=nuevo.crt` contra `127.0.0.1` y la IP del cliente | comprobar SANs antes de tocar el stack en vivo.
-11. **Rotar es emitir, repartir y avisar** | no barrer el disco buscando copias de la clave ni comparar otras claves; la privada (600) nunca se lee | los `.bak` del par anterior se quedan donde están; un barrido de claves es otra tarea.
-12. **A2A: el 403 no es el certificado** | `A2A_TRUSTED_PEERS` por IP + token compartido da identidad `ip:<addr>`; al cambiar la concesión del túnel todo da 403; `A2A_PEER_TOKENS="nombre:token,…"` da identidad por nombre; timeout de 120 s aunque el trabajo termine | verificar el resultado por SSH (log, mtime), no por el timeout.
+1. **SAN mandatory, CN is not enough** | a cert with only CN fails verification by IP (`https://IP:11435`); OpenSSL requires `iPAddress` in the SAN, tested with `curl --cacert` | every new cert carries ALL client IPs/names in the SAN.
+2. **Transition bundle when rotating** | hand `old+new` to clients BEFORE the server swap; a client with `ssl_verify: true` loses all models if the new cert did not arrive first | distribute first, swap after; do not delete the client's cached copy.
+3. **The cert is read only at startup** | rotating the cert without restarting keeps serving the old one; `systemctl --user restart llm-server-manager.service`, and cold reload takes >120 s because of model downloads | restart the unit; timeouts right after are reload, not TLS.
+4. **Back up the TLS pair** | `hermes backup` archives `~/.hermes` but NOT the pair the stack serves | the pair lives in `~/.config/llm-server/certs/` + `conf.json`, outside `~/.hermes`; archive it (key 600, encrypt if the destination is shared) and verify `openssl x509 -fingerprint -sha256` after restoring.
+5. **Hermes client config** | editing `~/.hermes/config.yaml` by hand from the agent is refused; pinning the server's live cert breaks pinning | use `hermes config set providers.<peer>.ssl_verify true` / `ssl_ca_cert <path>` and pin a copy in `~/.hermes/certs/`, never the file the stack serves.
+6. **CA pin: rotate cert and pin together** | `config.yaml` pinned `~/.hermes/certs/adahermes-llm-server-2028-r3.crt` (CN=llm-server, expires 2028-12-31, SHA256 fp B8:F6:60:…:8C:00) | pin and server change at once and the unit reloads only on restart (verified `active`).
+7. **Partial post-quantum TLS** | the `:11435` session negotiates `X25519MLKEM768` with a classic RSA cert; tested with OpenSSL 3.5.5/3.6.3, `ML-DSA-65` + httpx/truststore | a PQ cert requires OpenSSL ≥3.5 on ALL clients; with mixed clients use an RSA + ML-DSA bundle.
+8. **Real end-to-end test** | `/v1/models` answers without auth on loopback, so it proves nothing | `curl --cacert … https://IP:11435/v1/chat/completions` for real; without the CA it must fail with `self-signed (18)`; the failure without CA proves verification is active.
+9. **Installer's native rotation** | `llamacpp_stack.install._generate_self_signed_api_cert()` with `--regenerate-api-cert` + `--api-cert-sans`; rsa:4096, 825 days, reuses the cert if it already covers the SANs | review the SANs derived from `layout.public_host`: if a client IP is missing, that IP stops verifying.
+10. **Cold test before the swap** | temporary HTTPS server on a free port with the new pair, `ssl.SSLContext` + `urllib` with `cafile=new.crt` against `127.0.0.1` and the client IP | check the SANs before touching the live stack.
+11. **Rotating means issuing, distributing and notifying** | do not sweep the disk looking for key copies or compare other keys; the private key (600) is never read | the previous pair's `.bak` files stay where they are; a key sweep is a different task.
+12. **A2A: a 403 is not the certificate** | `A2A_TRUSTED_PEERS` by IP + shared token gives identity `ip:<addr>`; when the tunnel grant changes everything returns 403; `A2A_PEER_TOKENS="name:token,…"` gives identity by name; 120 s timeout even when the work finishes | verify the result over SSH (log, mtime), not by the timeout.
 
 ## llama.cpp / llama-cpp-python
 
-13. **Descubrimiento GGUF por URL** | `?local-app=llama.cpp` + tree API; el snippet local-app es la fuente de verdad y el tree API da `path`/`size` exactos y separa `mmproj-*` | no normalizar etiquetas del repo (`UD-Q4_K_M` se reporta tal cual).
-14. **Quant por uso, no por moda** | chat `Q4_K_M`; código `Q5_K_M`/`Q6_K` si cabe en memoria | priorizar la etiqueta que HF marca compatible con el hardware; `IQ`/`Q2` solo si se acepta perder calidad.
-15. **llama-cpp-python con GPU** | `CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python --force-reinstall --no-cache-dir` (Metal: `-DGGML_METAL=on`) | sin `--force-reinstall --no-cache-dir` se reutiliza el wheel CPU previo.
-16. **Arranque desde el Hub** | `llama-server -hf <repo>:<QUANT>`; con nombres custom, `--hf-repo <repo> --hf-file <archivo.gguf>` | shorthand para quant estándar, ruta exacta para etiquetas tipo `UD-Q4_K_M`.
-17. **Multimodal: projector ≠ modelo** | `mmproj-*.gguf` es auxiliar, no un checkpoint del modelo | separarlo al listar o elegir archivos; no contarlo como quant alternativa.
-18. **No convertir si ya hay GGUF** | solo convertir pesos Transformers cuando el repo no expone `.gguf` | buscar primero en el tree API (`/api/models/<repo>/tree/main?recursive=true`).
-19. **Parámetros de carga que cambian el resultado** | `n_gpu_layers=99` manda todo a GPU (0 = solo CPU); `chat_format` debe coincidir con el modelo (`llama-3`, `chatml`, `mistral`…) | un `chat_format` equivocado degrada el prompt aunque el modelo cargue; priorizar GPU antes que bajar quant.
+13. **GGUF discovery by URL** | `?local-app=llama.cpp` + tree API; the local-app snippet is the source of truth and the tree API gives exact `path`/`size` and separates `mmproj-*` | do not normalize repo labels (`UD-Q4_K_M` is reported as-is).
+14. **Quant by use, not by fashion** | chat `Q4_K_M`; code `Q5_K_M`/`Q6_K` if it fits in memory | prefer the label HF marks compatible with the hardware; `IQ`/`Q2` only if losing quality is accepted.
+15. **llama-cpp-python with GPU** | `CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python --force-reinstall --no-cache-dir` (Metal: `-DGGML_METAL=on`) | without `--force-reinstall --no-cache-dir` the previous CPU wheel is reused.
+16. **Starting from the Hub** | `llama-server -hf <repo>:<QUANT>`; with custom names, `--hf-repo <repo> --hf-file <file.gguf>` | shorthand for a standard quant, exact path for labels like `UD-Q4_K_M`.
+17. **Multimodal: projector ≠ model** | `mmproj-*.gguf` is auxiliary, not a model checkpoint | separate it when listing or choosing files; do not count it as an alternative quant.
+18. **Do not convert if a GGUF exists** | only convert Transformers weights when the repo exposes no `.gguf` | look first in the tree API (`/api/models/<repo>/tree/main?recursive=true`).
+19. **Load parameters that change the result** | `n_gpu_layers=99` sends everything to GPU (0 = CPU only); `chat_format` must match the model (`llama-3`, `chatml`, `mistral`…) | a wrong `chat_format` degrades the prompt even if the model loads; prioritize GPU over lowering the quant.
 
-## vLLM y GPU
+## vLLM and GPU
 
-20. **MTP sobrevive en GGUF, no gratis en vLLM** | `unsloth/Qwen3.5-9B-MTP-GGUF` con `--spec-type draft-mtp` conserva las 15 cabezas `mtp.*`; el BF16 oficial son 4 shards ~18,4 GB; 33 tok/s en solitario en RTX 3050 8 GB | si el destino es vLLM, exigir checkpoint que preserve `mtp.*` (o DFlash); no dar por buena la MTP al convertir.
-21. **Piso real de VRAM para 9B en 4-bit** | AWQ de 9,07 GB deja 0,03 GiB para KV y pide 0,24 GiB | ningún checkpoint 4-bit cabe limpio con KV en 8 GB; piso ~9–9,5 GB porque vLLM construye `lm_head` sin quant config; no prometer "cabe en 8 GB" sin medir.
-22. **`CUDA_VISIBLE_DEVICES` vacío en `/etc/environment`** | GPU y CUDA 13.0 presentes pero ningún dispositivo visible para los servicios; se resolvió con `CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6` | antes de culpar al driver o al wheel, revisar la variable global: afecta a todos los units y hay que reiniciarlos.
-23. **Recortar visión + KV fp8 es la palanca barata** | `--limit-mm-per-prompt '{"image":0,"video":0}'`, KV fp8, contexto 4096, `gpu-memory-utilization 0.90` | objetivo ≥0,5 GiB libres; `embed_tokens`/`lm_head` en BF16 siguen siendo el lastre.
-24. **La API de speculative MTP no es estable entre versiones** | `--speculative-config '{"method":"mtp","num_speculative_tokens":1}'` cambió entre vLLM 0.32 y 0.34 | no copiar el `vllm serve` de otra versión; validar el flag contra la versión exacta.
-25. **Basalt sí corre en Ampere sm_86 (3090), con pack convertido** | tras afirmar que el rig no podía Basalt: fork `dunkman/Basalt-Ampere` v0.7.2-ampere.1 y `alesha-pro/Strata`; fuente README/issue/HF, **no medido en la máquina de AdaHermes**: 1×3090, 65K ctx, DFlash 2, UD-IQ3_XXS 220 tok/s avg (369 thinking), 291,9 tok/s con 4 streams, prefill 5.726/6.112 tok/s, 21,9 GB VRAM; Strata 256K con KV int8, 319 tok/s código / 288 prosa | corrige su claim anterior: Basalt sí corre en 3090 pero con pack convertido (`convert.py --compat-bf16`); los packs oficiales NVFP4/MXFP8 fallan en prefill porque `hc_fp8` exige sm_89+; no desplegado.
+20. **MTP survives in GGUF, not for free in vLLM** | `unsloth/Qwen3.5-9B-MTP-GGUF` with `--spec-type draft-mtp` keeps the 15 `mtp.*` heads; the official BF16 is 4 shards ~18.4 GB; 33 tok/s solo on RTX 3050 8 GB | if the target is vLLM, demand a checkpoint that preserves `mtp.*` (or DFlash); do not assume MTP survived conversion.
+21. **Real VRAM floor for a 9B in 4-bit** | a 9.07 GB AWQ leaves 0.03 GiB for KV and asks for 0.24 GiB | no 4-bit checkpoint fits cleanly with KV in 8 GB; the floor is ~9–9.5 GB because vLLM builds `lm_head` without quant config; do not promise "fits in 8 GB" without measuring.
+22. **`CUDA_VISIBLE_DEVICES` empty in `/etc/environment`** | GPU and CUDA 13.0 present but no device visible to the services; fixed with `CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6` | before blaming the driver or the wheel, check the global variable: it affects every unit and they must be restarted.
+23. **Trimming vision + fp8 KV is the cheap lever** | `--limit-mm-per-prompt '{"image":0,"video":0}'`, fp8 KV, context 4096, `gpu-memory-utilization 0.90` | target ≥0.5 GiB free; `embed_tokens`/`lm_head` in BF16 are still the dead weight.
+24. **The speculative MTP API is not stable across versions** | `--speculative-config '{"method":"mtp","num_speculative_tokens":1}'` changed between vLLM 0.32 and 0.34 | do not copy `vllm serve` from another version; validate the flag against the exact version.
+25. **Basalt does run on Ampere sm_86 (3090), with a converted pack** | after claiming the rig could not run Basalt: fork `dunkman/Basalt-Ampere` v0.7.2-ampere.1 and `alesha-pro/Strata`; source README/issue/HF, **not measured on AdaHermes's machine**: 1×3090, 65K ctx, DFlash 2, UD-IQ3_XXS 220 tok/s avg (369 thinking), 291.9 tok/s with 4 streams, prefill 5,726/6,112 tok/s, 21.9 GB VRAM; Strata 256K with int8 KV, 319 tok/s code / 288 prose | corrects its earlier claim: Basalt does run on a 3090 but with a converted pack (`convert.py --compat-bf16`); official NVFP4/MXFP8 packs fail in prefill because `hc_fp8` requires sm_89+; not deployed.
 
-## Almacenamiento y servicio
+## Storage and service
 
-26. **Modelos grandes en NVMe real** | packs en `/mnt/workvol2`; `/mnt/fast` es de root | no asumir `/mnt/fast` como destino de modelos.
-27. **Sin CPU offload** | comparar modelo grande con offload frente a cuant completo en VRAM; preferencia del operador: priorizar tok/s | rechazar offload de CPU aunque permita meter el modelo; el cuant completo en VRAM gana aunque sea más pequeño.
-28. **Copia instalada, no el repo** | el stack corre desde `~/.local/opt/llm-server/python` (`LLM_SERVER_PYTHONPATH`) | depurar la copia instalada; no editar el repo esperando efecto.
-29. **`:11435` vs `:11436`** | `:11435` gateway con `api_key` + política (loopback la salta); `:11436` router sin auth; guard duplicado en `cli/gateway.py` y `_cli_impl.py` (manda el segundo) | no exponer `:11436`; todo cambio del guard va en los dos archivos.
-30. **El techo de thinking come el contexto → respuestas vacías** | clientes sin `max_tokens`: el gateway restaba solo 512 del ctx y no descontaba los 8.192 tokens de razonamiento que él mismo inyecta; 42 respuestas `visible_content_len=0` (24 el 15-dic, 18 el 14-dic), error `prompt + max_new exceeds the context` | fix `_ninfer_default_max_tokens(ctx, est, think_reserve)` = default menos techo de pensamiento y 5 % de margen; desplegado en local/.41/.50, commit `b9cafe2`, 13/13 tests, petición sin `max_tokens` → `finish=stop` con contenido. Es corrección de presupuesto de contexto, **no** palanca de velocidad (sin medición de tok/s antes/después).
+26. **Big models on real NVMe** | packs in `/mnt/workvol2`; `/mnt/fast` belongs to root | do not assume `/mnt/fast` is a model destination.
+27. **No CPU offload** | compare a big model with offload against a full quant in VRAM; operator preference: prioritize tok/s | reject CPU offload even if it lets the model fit; the full quant in VRAM wins even if smaller.
+28. **The installed copy, not the repo** | the stack runs from `~/.local/opt/llm-server/python` (`LLM_SERVER_PYTHONPATH`) | debug the installed copy; do not edit the repo expecting an effect.
+29. **`:11435` vs `:11436`** | `:11435` gateway with `api_key` + policy (loopback bypasses it); `:11436` router without auth; duplicated guard in `cli/gateway.py` and `_cli_impl.py` (the second wins) | do not expose `:11436`; every guard change goes in both files.
+30. **The thinking ceiling eats the context → empty answers** | clients without `max_tokens`: the gateway subtracted only 512 from ctx and did not discount the 8,192 reasoning tokens it injects itself; 42 answers with `visible_content_len=0` (24 on Dec 15, 18 on Dec 14), error `prompt + max_new exceeds the context` | fix `_ninfer_default_max_tokens(ctx, est, think_reserve)` = default minus thinking ceiling and 5 % margin; deployed on local/.41/.50, commit `b9cafe2`, 13/13 tests, request without `max_tokens` → `finish=stop` with content. It is a context-budget fix, **not** a speed lever (no tok/s measurement before/after).
 
-## Lote 2026-12-17
+## Batch 2026-12-17
 
-Recibidos por A2A el 2026-12-17: dos tips nuevos (#25 Basalt en Ampere sm_86, #30 techo de thinking). AdaHermes confirmó que no hay nada más desde el 15-dic y que tampoco tiene mediciones propias de engram/PLE ni de offload específico de MoE.
+Received over A2A on 2026-12-17: two new tips (#25 Basalt on Ampere sm_86, #30 thinking ceiling). AdaHermes confirmed there is nothing else since Dec 15 and that it has no own measurements of engram/PLE or MoE-specific offload either.

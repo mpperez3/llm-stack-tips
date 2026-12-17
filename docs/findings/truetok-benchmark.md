@@ -3,39 +3,38 @@ id: FIND-005
 doc_kind: reference
 date: 2026-12-15
 confidence: medium
-scope: truetok v0.x (chenwainuo/truetok); leaderboard publicado en RTX 5090, Qwen4-35B-A3B 4-bit tier 2M
-read_when: "Al comparar engines de inferencia local (llamAmpere, Strata, Basalt, QEngine) o al elegir método de benchmark para el stack"
+scope: truetok v0.x (chenwainuo/truetok); leaderboard published on RTX 5090, Qwen4-35B-A3B 4-bit tier 2M
+read_when: "When comparing local inference engines (llamAmpere, Strata, Basalt, QEngine) or when choosing a benchmark method for the stack"
 tags: [benchmark, truetok, qwen4, engines, gpu]
-language: es
 ---
 
-# Finding: truetok es un benchmark honesto y verificable de engines LLM locales
+# Finding: truetok is an honest, verifiable benchmark for local LLM engines
 
-- **Author**: chenwainuo (repo) + Hermes (evaluación 2026-12-15)
-- **Scope**: cualquier engine que exponga OpenAI `/v1/chat/completions` SSE; cifras del leaderboard son de RTX 5090
-- **Estado**: referencia
-- **Fuente**: https://truetok.dev/?gpu=5090&tier=2m + https://github.com/chenwainuo/truetok
+- **Author**: chenwainuo (repo) + Hermes (evaluation 2026-12-15)
+- **Scope**: any engine that exposes OpenAI `/v1/chat/completions` SSE; leaderboard figures are from RTX 5090
+- **Status**: reference
+- **Source**: https://truetok.dev/?gpu=5090&tier=2m + https://github.com/chenwainuo/truetok
 
-## Afirmación
+## Claim
 
-`truetok` benchmarkiza cualquier engine local vía OpenAI SSE y emite receipts sellados SHA-256 con reglas anti-gaming (cache cold/warm separado, TTFR/TTFT/TTFA honestos, paridad greedy spec-on/off, 4 regímenes de decode), lo que permite comparar engines con evidencia verificable en vez de screenshots.
+`truetok` benchmarks any local engine via OpenAI SSE and emits sealed SHA-256 receipts with anti-gaming rules (separate cold/warm cache, honest TTFR/TTFT/TTFA, greedy spec-on/off parity, 4 decode regimes), which lets you compare engines with verifiable evidence instead of screenshots.
 
-## Método
+## Method
 
-Lectura de la fuente primaria (repo GitHub + leaderboard publicado) el 2026-12-15; no se ha corrido contra nuestros engines aún.
+Reading of the primary source (GitHub repo + published leaderboard) on 2026-12-15; it has not been run against our engines yet.
 
-## Evidencia
+## Evidence
 
-- Leaderboard publicado (RTX 5090, Qwen4-35B-A3B 4-bit, tier 2M): QEngine 83.3% Q · 584 tok/s; Strata 82.5% · 289; Basalt 81.8% · 835; qwen4_fast 80.5% · 912 (más rápido); BF16 anchor 79.5% · 303.
-- Repo: Python 3.10+ stdlib, cero dependencias, MIT; 50 commits, 4 stars, 1 fork (adopción mínima).
-- Matriz de diagnóstico: `hard_prose` sube + `0-DIFF` + `QUALITY-PASS` = ganancia real de kernel; `fresh_code` sube solo = win del drafter; `CACHE-TAINTED`/`LOSSY-SPEC` = atajo no lossy.
+- Published leaderboard (RTX 5090, Qwen4-35B-A3B 4-bit, tier 2M): QEngine 83.3% Q · 584 tok/s; Strata 82.5% · 289; Basalt 81.8% · 835; qwen4_fast 80.5% · 912 (fastest); BF16 anchor 79.5% · 303.
+- Repo: Python 3.10+ stdlib, zero dependencies, MIT; 50 commits, 4 stars, 1 fork (minimal adoption).
+- Diagnosis matrix: `hard_prose` up + `0-DIFF` + `QUALITY-PASS` = real kernel gain; `fresh_code` up alone = drafter win; `CACHE-TAINTED`/`LOSSY-SPEC` = shortcut, not lossy.
 
-## Implicación
+## Implication
 
-- Las cifras del leaderboard NO transfieren a nuestra 3070 Ti 8 GB ni a la 4090: son referencia de calidad relativa entre engines, no de velocidad local.
-- El valor real es el harness: se puede correr contra `llamampere-qwen4` (:8200) y futuros engines para recibir receipts honestos sellados, encajando con el criterio de la KB (medir antes de promover).
-- Caveat de adopción: repo muy nuevo; la metodología es sólida pero hay que verificar receipts propios antes de fiarse.
+- The leaderboard figures do NOT transfer to our 3070 Ti 8 GB or to the 4090: they are a reference for relative quality between engines, not for local speed.
+- The real value is the harness: it can be run against `llamampere-qwen4` (:8200) and future engines to get honest sealed receipts, which fits the KB criterion (measure before promoting).
+- Adoption caveat: very new repo; the methodology is solid but you have to verify your own receipts before trusting them.
 
 ## Related
 
-- FIND-004 (baseline v2-plestream): el engine local que se compararía con truetok.
+- FIND-004 (baseline v2-plestream): the local engine that would be compared with truetok.

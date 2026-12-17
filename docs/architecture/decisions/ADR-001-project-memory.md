@@ -40,7 +40,8 @@ repository keeps only code and the `AGENTS.md` pointer.
 
 - Adding a tip means writing a finding and regenerating the index; `add_tip.sh` does both.
 - The knowledge is read from `.agents/docs/`, never from the code branch.
-- Spanish entries must declare `language: es`; the rest of the documentation is English.
+- Documentation is English-only: the pre-commit hook rejects any other language
+  (`check_language.py --strict`).
 
 ## How an agent verifies it
 

@@ -3,50 +3,49 @@ id: FIND-006
 doc_kind: reference
 date: 2026-12-15
 confidence: high
-scope: Qwen4-35B-A3B, tabla per-layer n-gram (engram/PLE); runtime llamAmpere/llama.cpp; RTX 3070 Ti 8 GB
-read_when: "Al cuantizar, offload o servir la tabla engram/PLE; al decidir qué precisión de tabla usar"
-tags: [qwen4, engram, ple, cuantizacion, offload, nvme]
-language: es
+scope: Qwen4-35B-A3B, per-layer n-gram table (engram/PLE); llamAmpere/llama.cpp runtime; RTX 3070 Ti 8 GB
+read_when: "When quantizing, offloading or serving the engram/PLE table; when deciding which table precision to use"
+tags: [qwen4, engram, ple, quantization, offload, nvme]
 ---
 
-# Finding: el engram es el componente más sensible a cuantización y debe streamearse del SSD, no cargarse en RAM/VRAM
+# Finding: engram is the component most sensitive to quantization and must be streamed from SSD, not loaded into RAM/VRAM
 
-- **Author**: post comunitario (X) + verificación en fuente primaria y medición propia 2026-12-15
-- **Scope**: Qwen4-35B-A3B (tabla `per_layer_token_embd.weight`, 128 x 160,003,584 = 20.5B valores)
-- **Estado**: aplicado (verificado en nuestra máquina) + referencia (fuentes)
-- **Fuente**: https://unsloth.ai/docs/models/qwen4 · https://github.com/QwenLM/Qwen4/issues/5 · https://arxiv.org/abs/2610.31646 · medición propia
+- **Author**: community post (X) + primary-source verification and own measurement 2026-12-15
+- **Scope**: Qwen4-35B-A3B (`per_layer_token_embd.weight` table, 128 x 160,003,584 = 20.5B values)
+- **Status**: applied (verified on our machine) + reference (sources)
+- **Source**: https://unsloth.ai/docs/models/qwen4 · https://github.com/QwenLM/Qwen4/issues/5 · https://arxiv.org/abs/2610.31646 · own measurement
 
-## Afirmación
+## Claim
 
-La tabla engram es el componente del modelo más sensible al error de cuantización y no necesita residir en RAM/VRAM: se streamea del SSD. El punto óptimo de precisión es Q8_0 (no BF16, y no bajar de ahí).
+The engram table is the model component most sensitive to quantization error and does not need to reside in RAM/VRAM: it is streamed from SSD. The optimal precision is Q8_0 (not BF16, and do not go lower).
 
-## Método
+## Method
 
-Verificación del proceso en vivo (mapeos del fichero PLE, páginas residentes, líneas PLEPF del log) + lectura de fuentes primarias (Unsloth, repo oficial Qwen, paper de n-gramas low-bit) + el benchmark de swap Q8_0/IQ4_NL del 2026-12-15.
+Verification on the live process (PLE file mappings, resident pages, PLEPF log lines) + reading primary sources (Unsloth, the official Qwen repo, the low-bit n-gram paper) + the Q8_0/IQ4_NL swap benchmark of 2026-12-15.
 
-## Evidencia
+## Evidence
 
-- Verificado en el proceso del modelo: el fichero PLE tiene una sola región `r--s` (mmap read-only compartido) y **cero páginas residentes**; `LLAMA_PLE_RESIDENT=0` streamea desde NVMe. Las líneas `[PLEPF]` del log muestran 8-171 MiB de páginas leídas por bloque de 4096 tokens, nunca la tabla entera.
-- Sensibilidad a cuantización (fuente primaria, RMSE vs BF16): IQ4_NL 0.0758 · Q5_1 0.0377 · Q8_0 0.0053 · BF16 0.
-- Qwen eliminando los n-gram embeddings sufre caída sustancial de calidad (issue #5 del repo oficial: "advise against removing the n-gram embeddings").
-- Unsloth: la tabla vive en SSD (`--load-mode mmap --lazy-mode on`), ahorra >30% de RAM y VRAM.
-- Benchmark propio (2026-12-15, bench_lever.py): Q8_0 vs IQ4_NL → calidad 14/14 en ambas; single 79.6-98.5 vs 84.7; **paralelo 75.4-75.8 vs 57.9 (+30%)**. La tabla Q8_0 no penaliza decode y mejora el paralelo.
-- KLD (Unsloth, WikiText-32K): Q8_0 baja ~6% el KLD medio; **BF16 no mejora a Q8_0** → BF16 (40.96 GB) no vale la pena.
-- Matiz de la fuente oficial (issue #5): los n-gram embeddings "toleran un nivel de cuantización más alto que los embeddings estándar"; el paper arXiv 2610.31646 muestra que la asignación de bits importa (en Qwen 4/3 > 3/4 para bigrams).
+- Verified in the model process: the PLE file has a single `r--s` region (shared read-only mmap) and **zero resident pages**; `LLAMA_PLE_RESIDENT=0` streams from NVMe. The `[PLEPF]` log lines show 8-171 MiB of pages read per 4096-token block, never the whole table.
+- Quantization sensitivity (primary source, RMSE vs BF16): IQ4_NL 0.0758 · Q5_1 0.0377 · Q8_0 0.0053 · BF16 0.
+- Qwen removing the n-gram embeddings suffers a substantial quality drop (issue #5 of the official repo: "advise against removing the n-gram embeddings").
+- Unsloth: the table lives on SSD (`--load-mode mmap --lazy-mode on`), saving >30% of RAM and VRAM.
+- Own benchmark (2026-12-15, bench_lever.py): Q8_0 vs IQ4_NL → quality 14/14 in both; single 79.6-98.5 vs 84.7; **parallel 75.4-75.8 vs 57.9 (+30%)**. The Q8_0 table does not penalize decode and improves parallelism.
+- KLD (Unsloth, WikiText-32K): Q8_0 lowers mean KLD ~6%; **BF16 does not improve on Q8_0** → BF16 (40.96 GB) is not worth it.
+- Nuance from the official source (issue #5): n-gram embeddings "tolerate a higher level of quantization than standard embeddings"; arXiv paper 2610.31646 shows bit allocation matters (for Qwen 4/3 > 3/4 for bigrams).
 
-## Implicación
+## Implication
 
-- Régimen correcto: **streamear la tabla del SSD** (ya lo hacemos con `LLAMA_PLE_RESIDENT=0`) y fijar la tabla en **Q8_0** (punto óptimo calidad/tamaño; BF16 no aporta, bajar de ahí degrada).
-- No cuantizar la tabla por debajo de Q8_0 ni eliminarla. No intentar cargarla entera en RAM/VRAM en tarjetas de 8 GB.
-- El post comunitario acierta en el énfasis (sensibilidad + no cargar en RAM) pero su "no cuantizar" es parcialmente falso: cuantizar a Q8_0 es el punto óptimo medido.
-- La ficha oficial de Qwen menciona los n-gramas pero no el offload; Unsloth sí lo documenta. La confusión de la gente viene de que no está en el sitio de Qwen.
+- Correct regime: **stream the table from SSD** (we already do, with `LLAMA_PLE_RESIDENT=0`) and keep the table at **Q8_0** (optimal quality/size; BF16 adds nothing, lower degrades).
+- Do not quantize the table below Q8_0 and do not remove it. Do not try to load it whole into RAM/VRAM on 8 GB cards.
+- The community post gets the emphasis right (sensitivity + do not load into RAM) but its "do not quantize" is partly wrong: quantizing to Q8_0 is the measured optimum.
+- Qwen's official card mentions the n-grams but not the offload; Unsloth does document it. People's confusion comes from it not being on Qwen's site.
 
-## Verificación
+## Verification
 
-Búsqueda literal sobre la fuente guardada (README de engram en `unsloth/Qwen4-35B-A3B-GGUF`, carpeta `engram/README.md`): el término "offload"/"SSD" aparece en el README de Unsloth ("stores the n-gram embedding table (engram) on SSD… saves over 30% of RAM and VRAM"), y en la ficha oficial `Qwen/Qwen4-35B-A3B` los n-gramas se mencionan ("n-gram embeddings… improves model quality without extra compute or accelerator memory overhead") pero sin offload a SSD. Por eso la ausencia de offload en la ficha de Qwen es un hallazgo de búsqueda literal (K-055), no una omisión asumida.
+Literal search over the saved source (engram README in `unsloth/Qwen4-35B-A3B-GGUF`, `engram/README.md`): the term "offload"/"SSD" appears in Unsloth's README ("stores the n-gram embedding table (engram) on SSD… saves over 30% of RAM and VRAM"), and in the official card `Qwen/Qwen4-35B-A3B` the n-grams are mentioned ("n-gram embeddings… improves model quality without extra compute or accelerator memory overhead") but with no SSD offload. So the absence of offload in Qwen's card is a literal-search finding (K-055), not an assumed omission.
 
 ## Related
 
-- FIND-001 (engram-q8-0): el swap concreto y su benchmark.
-- FIND-002 (bf16-no-vale): por qué BF16 no aporta.
-- FIND-003 (engram-mix-and-match): cómo cambiar la tabla sin tocar el quant base.
+- FIND-001 (engram-q8-0): the concrete swap and its benchmark.
+- FIND-002 (bf16-no-vale): why BF16 adds nothing.
+- FIND-003 (engram-mix-and-match): how to change the table without touching the base quant.

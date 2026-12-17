@@ -3,52 +3,51 @@ id: FIND-003
 doc_kind: reference
 date: 2026-12-15
 confidence: high
-scope: quant GGUF de Qwen4-35B-A3B (unsloth) y carpeta engram/
-read_when: "antes de intercambiar la tabla engram de un quant o de tocar el split header"
-language: es
+scope: GGUF quant of Qwen4-35B-A3B (unsloth) and engram/ folder
+read_when: "before swapping a quant's engram table or touching the split header"
 tags: [qwen4, engram, gguf, split]
 ---
 
-# Finding: swap de tabla engram sin tocar el quant base (mix and match)
+# Finding: engram table swap without touching the base quant (mix and match)
 
-- **Author**: documentación de Unsloth, verificado
-- **Scope**: quant GGUF de `unsloth/Qwen4-35B-A3B-GGUF`
-- **Estado**: referencia
-- **Fuente**: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/engram/README.md
+- **Author**: Unsloth documentation, verified
+- **Scope**: GGUF quant of `unsloth/Qwen4-35B-A3B-GGUF`
+- **Status**: reference
+- **Source**: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/engram/README.md
 
-## Afirmación
+## Claim
 
-Se puede intercambiar la tabla engram por otra precisión sin descargar el quant completo: la tabla es el segundo fichero del quant y los ficheros de `engram/` son la misma tabla en otras precisiones.
+The engram table can be swapped for another precision without downloading the full quant: the table is the quant's second file and the files in `engram/` are the same table at other precisions.
 
-## Método
+## Method
 
-Cada quant de `unsloth/Qwen4-35B-A3B-GGUF` es dos ficheros; el segundo (`-00002-of-00002.gguf`) contiene SOLO la tabla engram. Los ficheros de la carpeta `engram/` son la misma tabla en otras precisiones, byte a byte excepto tres enteros del header de split-numbering.
+Each quant of `unsloth/Qwen4-35B-A3B-GGUF` is two files; the second (`-00002-of-00002.gguf`) contains ONLY the engram table. The files in the `engram/` folder are the same table at other precisions, byte for byte except three integers in the split-numbering header.
 
-Tabla de equivalencias (fuente: README de Unsloth):
+Equivalence table (source: Unsloth README):
 
-| Quant base | Tabla bundled | Equivalente en engram/ |
+| Base quant | Bundled table | engram/ equivalent |
 |---|---|---|
-| UD-IQ1_S .. UD-Q4_K_XL | IQ4_NL | IQ4_NL (idéntico) |
+| UD-IQ1_S .. UD-Q4_K_XL | IQ4_NL | IQ4_NL (identical) |
 | UD-Q5_K_S/M/XL | Q5_1 | Q5_1 |
 | UD-Q6_K, UD-Q6_K_XL, UD-Q8_K_XL | Q8_0 | Q8_0 |
 
-## Evidencia
+## Evidence
 
-- Ojo con el split header: llama.cpp valida que `split.no`/`split.count` cuadren con la posición del fichero. Un fichero de `engram/` debe stamparse como "file 2 of 2" con `set_split.py` (Python puro, sin deps) antes de usarlo como segundo fichero de un quant.
-- En nuestra config NO hace falta: usamos `--ple` con la tabla como fichero dedicado (sin split), y funciona (ver `FIND-001`).
-- La carpeta `engram/` usa extensión `.gguf_file` a propósito para que los escáneres de modelos no los recojan como quant.
+- Watch out for the split header: llama.cpp validates that `split.no`/`split.count` match the file's position. A file from `engram/` must be stamped as "file 2 of 2" with `set_split.py` (pure Python, no deps) before using it as a quant's second file.
+- In our config this is NOT needed: we use `--ple` with the table as a dedicated file (no split), and it works (see `FIND-001`).
+- The `engram/` folder uses the `.gguf_file` extension on purpose so model scanners do not pick them up as a quant.
 
-Uso en nuestra config:
+Use in our config:
 
 ```bash
 llama.cpp-server -m Qwen4-35B-A3B-ATX-8GB-2.9bpw.gguf \
   --ple engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file ...
 ```
 
-## Implicación
+## Implication
 
-Se puede subir o bajar la precisión de la tabla sin re-descargar el modelo; basta el fichero de `engram/` y, si se usa como segundo fichero de split, `set_split.py`.
+The table's precision can be raised or lowered without re-downloading the model; the file from `engram/` is enough and, if it is used as the second file of a split, `set_split.py`.
 
 ## Related
 
-- `FIND-001` (tabla Q8_0 en producción)
+- `FIND-001` (Q8_0 table in production)

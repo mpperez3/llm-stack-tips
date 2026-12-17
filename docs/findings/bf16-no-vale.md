@@ -3,38 +3,37 @@ id: FIND-002
 doc_kind: reference
 date: 2026-12-15
 confidence: medium
-scope: cualquier config de Qwen4-35B-A3B con tabla engram
-read_when: "antes de elegir BF16 para la tabla engram o de gastar disco/NVMe en una tabla más grande"
-language: es
+scope: any Qwen4-35B-A3B config with an engram table
+read_when: "before choosing BF16 for the engram table or spending disk/NVMe on a larger table"
 tags: [qwen4, engram, bf16, kld]
 ---
 
-# Finding: BF16 engram no vale la pena
+# Finding: BF16 engram isn't worth it
 
-- **Author**: Unsloth (KLD medido) + tip de usuario
-- **Scope**: elección de precisión de la tabla engram, cualquier config
-- **Estado**: referencia
-- **Fuente**: https://unsloth.ai/docs/models/qwen4
+- **Author**: Unsloth (measured KLD) + user tip
+- **Scope**: engram table precision choice, any config
+- **Status**: reference
+- **Source**: https://unsloth.ai/docs/models/qwen4
 
-## Afirmación
+## Claim
 
-BF16 en la tabla engram no mejora mediblemente a Q8_0: duplica el tamaño de disco y de lectura NVMe sin ganancia de calidad.
+BF16 on the engram table does not measurably improve on Q8_0: it doubles the disk size and the NVMe reads with no quality gain.
 
-## Método
+## Method
 
-Unsloth midió KLD de cada precisión de tabla engram (IQ4_NL, Q5_1, Q8_0, BF16) sobre WikiText con documentos de 32K tokens.
+Unsloth measured KLD for each engram table precision (IQ4_NL, Q5_1, Q8_0, BF16) on WikiText with 32K-token documents.
 
-## Evidencia
+## Evidence
 
-- Q8_0 reduce el KLD medio ~6% en UD-Q4_K_XL.
-- BF16 (40.96 GB, lossless) muestra NO mejora respecto a Q8_0.
+- Q8_0 reduces mean KLD ~6% in UD-Q4_K_XL.
+- BF16 (40.96 GB, lossless) shows NO improvement over Q8_0.
 
-## Implicación
+## Implication
 
-El punto óptimo calidad/tamaño es Q8_0 (21.76 GB, RMSE 0.0053). BF16 queda descartado para cualquier config, incluida la nuestra.
+The quality/size sweet spot is Q8_0 (21.76 GB, RMSE 0.0053). BF16 is ruled out for any config, including ours.
 
-Nota: el tip original del usuario decía "BF16 is not worth it ime", confirmado por la medición de Unsloth.
+Note: the user's original tip said "BF16 is not worth it ime", confirmed by Unsloth's measurement.
 
 ## Related
 
-- `FIND-001` (Q8_0 aplicado en la config real)
+- `FIND-001` (Q8_0 applied in the real config)

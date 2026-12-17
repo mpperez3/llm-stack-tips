@@ -4,40 +4,39 @@ doc_kind: reference
 date: 2026-12-16
 confidence: high
 scope: RTX 3070 Ti 8 GB VRAM + 30 GB RAM (poly-nas); llamAmpere v0.9.0.1; Qwen4-35B-A3B ATX-8GB-2.9bpw
-read_when: "Al elegir config de motor para la GPU local 3070 Ti 8 GB; al evaluar el preset 8qwen4 vs la config v2-plestream custom"
+read_when: "When choosing an engine config for the local 3070 Ti 8 GB GPU; when evaluating the 8qwen4 preset vs the custom v2-plestream config"
 tags: [llamampere, 8qwen4, preset, rtx3070ti, 8gb, benchmark]
-language: es
 ---
 
-# Finding: el preset oficial 8qwen4 NO supera a la config custom v2-plestream en la 3070 Ti de 8 GB
+# Finding: the official 8qwen4 preset does NOT beat the custom v2-plestream config on the 8 GB 3070 Ti
 
-- **Author**: medición propia 2026-12-16 (Hermes) en RTX 3070 Ti 8 GB + 30 GB RAM
-- **Scope**: Qwen4-35B-A3B ATX-8GB-2.9bpw + PLE IQ4_NL, llamAmpere v0.9.0.1, Hindsight parado durante la medición
-- **Estado**: aplicado (medido en esta máquina)
-- **Fuente**: bench_lever.py sobre canario en :8202 (scope MemoryMax=26G)
+- **Author**: own measurement 2026-12-16 (Hermes) on RTX 3070 Ti 8 GB + 30 GB RAM
+- **Scope**: Qwen4-35B-A3B ATX-8GB-2.9bpw + PLE IQ4_NL, llamAmpere v0.9.0.1, Hindsight stopped during the measurement
+- **Status**: applied (measured on this machine)
+- **Source**: bench_lever.py on the canary on :8202 (scope MemoryMax=26G)
 
-## Afirmación
+## Claim
 
-El preset oficial `--preset 8qwen4` (one slot, ctx 212992) rinde dentro del rango de la config custom `v2-plestream` (`-c 85196 -np 2`) pero renuncia al paralelo, que es la ventaja medible de la custom.
+The official `--preset 8qwen4` (one slot, ctx 212992) performs within the range of the custom `v2-plestream` config (`-c 85196 -np 2`) but gives up parallelism, which is the measurable advantage of the custom one.
 
-## Método
+## Method
 
-Canario con el preset oficial en :8202, VRAM liberada (servicio parado), scope systemd de 26G. Benchmark `bench_lever.py` (single x3, cache, paralelo x2, calidad 14). Comparado contra el baseline v2-plestream + Q8_0 medido el 2026-12-15.
+Canary with the official preset on :8202, VRAM freed (service stopped), 26G systemd scope. `bench_lever.py` benchmark (single x3, cache, parallel x2, quality 14). Compared against the v2-plestream + Q8_0 baseline measured on 2026-12-15.
 
-## Evidencia
+## Evidence
 
-- Fit del preset verificado en log: `chosen context 212992, ubatch 4096; fit margin 1024 MiB`, draft window 65536, 5599 MiB VRAM.
-- Preset 8qwen4: single mediano **83.8** (76.3 / 87.0 / 83.8), paralelo **65.6**, cache 72.7, **calidad 14/14**.
-- Baseline v2-plestream + Q8_0 (2026-12-15): single 79.6-98.5, paralelo **75.4-75.8**, calidad 14/14.
-- Pitfall del canario: lanzado dentro del cgroup de Hermes solo recibe 3,7 GiB de RAM y muere al cargar los expertos (`usable RAM is 3.7 GiB`); hay que lanzarlo con `systemd-run --user --scope --property=MemoryMax=26G`.
+- Preset fit verified in the log: `chosen context 212992, ubatch 4096; fit margin 1024 MiB`, draft window 65536, 5599 MiB VRAM.
+- 8qwen4 preset: single median **83.8** (76.3 / 87.0 / 83.8), parallel **65.6**, cache 72.7, **quality 14/14**.
+- v2-plestream + Q8_0 baseline (2026-12-15): single 79.6-98.5, parallel **75.4-75.8**, quality 14/14.
+- Canary pitfall: launched inside Hermes' cgroup it only gets 3.7 GiB of RAM and dies while loading the experts (`usable RAM is 3.7 GiB`); it has to be launched with `systemd-run --user --scope --property=MemoryMax=26G`.
 
-## Implicación
+## Implication
 
-- **No promover el preset**: la custom `-np 2` gana en carga concurrente (los recalls paralelos de Hindsight). El presetone-slot es mejor solo para decode single aislado, y ni siquiera supera el rango de la custom.
-- La medición oficial de llamAmpere (106.7 tok/s en una 3070 de 8 GB, ctx 212992) es con la GPU dedicada; con otro servidor encima el fit se degrada.
-- El canario necesita scope de 26G, no el cgroup del agente.
+- **Do not promote the preset**: the custom `-np 2` wins on concurrent load (Hindsight's parallel recalls). The one-slot preset is only better for isolated single decode, and it does not even beat the custom's range.
+- llamAmpere's official measurement (106.7 tok/s on an 8 GB 3070, ctx 212992) is with the GPU dedicated; with another server on top the fit degrades.
+- The canary needs a 26G scope, not the agent's cgroup.
 
 ## Related
 
-- FIND-004 (baseline-v2-plestream): la config ganadora contra la que se compara.
-- FIND-011 (dflash2-forzado-8gb): la otra palanca medida en esta misma GPU.
+- FIND-004 (baseline-v2-plestream): the winning config this is compared against.
+- FIND-011 (dflash2-forzado-8gb): the other lever measured on this same GPU.

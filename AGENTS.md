@@ -36,13 +36,10 @@ verified source. Read by its owner and by agents working on the same stack.
 ## Conventions (checkable)
 
 - One fact, one home: a measured number lives in its finding, and other documents link to it.
-- Every finding carries frontmatter `id`, `date`, `confidence`, `scope`, `read_when`, `tags`; a
-  document deliberately kept in Spanish declares `language: es`.
-- Findings use `## Afirmación / ## Método / ## Evidencia / ## Implicación` (the standard's
-  accepted Spanish aliases of Claim / Method / Evidence / Implication).
+- Every finding carries frontmatter `id`, `date`, `confidence`, `scope`, `read_when`, `tags`; documentation is English-only and the pre-commit hook rejects any other language (`check_language.py --strict`).
+- Findings use `## Claim / ## Method / ## Evidence / ## Implication`.
 - Every technical claim is verifiable: command, path or link. No claim without a source.
-- `estado: aplicado` means measured on this machine with numbers; `estado: referencia` means an
-  external source.
+- `Status: applied` means measured on this machine with numbers; `Status: reference` means an external source.
 - Filenames: lowercase, hyphenated, no numbering prefix (the `FIND-NNN` id carries the number).
 - Commit messages: `tip NNN: <title>` for entries, `type(scope): ...` for everything else.
 

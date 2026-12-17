@@ -3,48 +3,47 @@ id: FIND-008
 doc_kind: reference
 date: 2026-12-16
 confidence: high
-scope: Basalt-Ada v0.7.3-ada.5 (--ablate), Qwen4-35B-A3B, banco controlvector qwen4exp de alesha-pro
-read_when: "Al buscar ablation de rechazos en Qwen4 con Basalt-Ada o al usar --ablate con un GGUF controlvector"
+scope: Basalt-Ada v0.7.3-ada.5 (--ablate), Qwen4-35B-A3B, controlvector bank qwen4exp from alesha-pro
+read_when: "When looking for refusal ablation in Qwen4 with Basalt-Ada or when using --ablate with a controlvector GGUF"
 tags: [basalt-ada, qwen4, ablate, cov, uncensored, control-vector]
-language: es
 ---
 
-# Finding: --ablate de Basalt-Ada acepta el banco cvec-nht de alesha-pro (Qwen4)
+# Finding: Basalt-Ada's --ablate accepts alesha-pro's cvec-nht bank (Qwen4)
 
-- **Author**: AdaHermes (probado 2026-12-16 en la 4090 local)
-- **Scope**: Basalt-Ada v0.7.3-ada.5, Qwen4-35B-A3B, fichero `qwen4-35b-a3b-cvec-nht.gguf`
-- **Estado**: aplicado
-- **Fuente**: https://huggingface.co/alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF ; doc
+- **Author**: AdaHermes (tested 2026-12-16 on the local 4090)
+- **Scope**: Basalt-Ada v0.7.3-ada.5, Qwen4-35B-A3B, file `qwen4-35b-a3b-cvec-nht.gguf`
+- **Status**: applied
+- **Source**: https://huggingface.co/alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF ; doc
   `docs/configuration/index.md` (Refusal-direction bank)
 
-## Afirmación
+## Claim
 
-Basalt-Ada soporta bancos de direcciones de rechazo con `--ablate FILE` (GGUF
-`general.architecture=controlvector`, `controlvector.model_hint=qwen4exp`, tensores
-`direction.<layer>` F32 de ancho del modelo, capas 1..39; proyección post-MoE `h ← h - (h·v)v`).
-El `qwen4-35b-a3b-cvec-nht.gguf` de alesha-pro (0,3 MB) cumple exactamente y el motor lo carga.
+Basalt-Ada supports refusal-direction banks with `--ablate FILE` (GGUF
+`general.architecture=controlvector`, `controlvector.model_hint=qwen4exp`, tensors
+`direction.<layer>` F32 of model width, layers 1..39; post-MoE projection `h ← h - (h·v)v`).
+alesha-pro's `qwen4-35b-a3b-cvec-nht.gguf` (0.3 MB) matches exactly and the engine loads it.
 
-## Método
+## Method
 
-Descarga del cvec, copia junto al pack en `/mnt/workvol2/gsqpack/`, override
-`"ablate": "/mnt/workvol2/gsqpack/qwen4-35b-a3b-cvec-nht.gguf"` en `server_overrides.ninfer`,
-`llm-server update` (añade `--ablate` a las 4 rutas) + reinicio; petición de humo.
+Download of the cvec, copied next to the pack in `/mnt/workvol2/gsqpack/`, override
+`"ablate": "/mnt/workvol2/gsqpack/qwen4-35b-a3b-cvec-nht.gguf"` in `server_overrides.ninfer`,
+`llm-server update` (adds `--ablate` to the 4 routes) + restart; smoke request.
 
-## Evidencia
+## Evidence
 
-- Arranque: `qwen4 ctx=393216 kv=k8v4 resident-experts ablate=/models/qwen4-35b-a3b-cvec-nht.gguf`.
+- Startup: `qwen4 ctx=393216 kv=k8v4 resident-experts ablate=/models/qwen4-35b-a3b-cvec-nht.gguf`.
 - `engine.log`: `basalt generate: refusal direction: site=stream_moe layers=1..39 steered=39 (unit directions)`.
-- GGUF: 39 tensores `direction.1..39`, F32, [2048]; `model_hint=qwen4exp` (comprobado en cabecera).
-- Cifras del autor (GSQ-RCO-IQ3_XXS, su fork Strava/Strata): harmful-train rechazos 62/64 → 0/64;
-  JailbreakBench 67/82 → 1/82; harmless 0/32. No re-medidas aquí.
+- GGUF: 39 `direction.1..39` tensors, F32, [2048]; `model_hint=qwen4exp` (checked in the header).
+- Author's figures (GSQ-RCO-IQ3_XXS, his Strava/Strata fork): harmful-train refusals 62/64 → 0/64;
+  JailbreakBench 67/82 → 1/82; harmless 0/32. Not re-measured here.
 
-## Implicación
+## Implication
 
-- Palanca de conducta (calidad/seguridad), no de velocidad; cambia las salidas del modelo.
-- No confundir con el LoRA Heretic de nchapman (para llama.cpp --lora; Basalt-Ada no carga LoRA):
-  la vía equivalente en Basalt es `--ablate` con este controlvector.
-- Revertir: quitar el override `ablate`, `llm-server update`, reiniciar.
+- Behavior lever (quality/safety), not speed; it changes the model's outputs.
+- Do not confuse it with nchapman's Heretic LoRA (for llama.cpp --lora; Basalt-Ada does not load LoRA):
+  the equivalent path in Basalt is `--ablate` with this controlvector.
+- Revert: remove the `ablate` override, `llm-server update`, restart.
 
 ## Related
 
-- FIND-006, FIND-007 (otras palancas de Basalt-Ada 0.7.3).
+- FIND-014, FIND-015 (other Basalt-Ada 0.7.3 levers).

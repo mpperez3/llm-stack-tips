@@ -3,66 +3,65 @@ id: FIND-001
 doc_kind: reference
 date: 2026-12-15
 confidence: high
-scope: llamampere-qwen4 :8200, RTX 3070 Ti 8 GB, PLE stream desde NVMe
-read_when: "antes de cambiar la precisión de la tabla engram (--ple) o de tocar service-qwen4.sh"
-language: es
+scope: llamampere-qwen4 :8200, RTX 3070 Ti 8 GB, PLE stream from NVMe
+read_when: "before changing the precision of the engram table (--ple) or touching service-qwen4.sh"
 tags: [qwen4, engram, ple, llamampere, gpu-local]
 ---
 
-# Finding: usar la tabla engram Q8_0 en Qwen4-35B-A3B
+# Finding: use the Q8_0 engram table in Qwen4-35B-A3B
 
-- **Author**: Martín Pérez Pérez (medición propia con `bench_lever.py`)
+- **Author**: Martín Pérez Pérez (own measurement with `bench_lever.py`)
 - **Scope**: `llamampere-qwen4` (`:8200`, RTX 3070 Ti 8 GB), `LLAMA_PLE_RESIDENT=0`
-- **Estado**: aplicado
-- **Fuente**: tip de usuario (X @Biggest) + fuente primaria Unsloth (https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/engram/README.md) + benchmark propio
+- **Status**: applied
+- **Source**: user tip (X @Biggest) + Unsloth primary source (https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/engram/README.md) + own benchmark
 
-## Afirmación
+## Claim
 
-Qwen4-35B-A3B admite cambiar la precisión de su tabla engram por separado del quant base, y Q8_0 es la mejor relación calidad/tamaño: mejora la coherencia sin bajar el decode y sube el paralelo un ~30%.
+Qwen4-35B-A3B supports changing the precision of its engram table separately from the base quant, and Q8_0 is the best quality/size ratio: it improves coherence without lowering decode and raises parallel throughput by ~30%.
 
-## Método
+## Method
 
-Qwen4-35B-A3B tiene una tabla n-gram por capa enorme (`per_layer_token_embd.weight`, 128 x 160,003,584 = 20.5B valores). Cada quant la trae en su segundo fichero (`-00002-of-00002.gguf`), pero se puede cambiar la precisión de la tabla por separado sin tocar el quant base.
+Qwen4-35B-A3B has a huge per-layer n-gram table (`per_layer_token_embd.weight`, 128 x 160,003,584 = 20.5B values). Each quant ships it in its second file (`-00002-of-00002.gguf`), but the table's precision can be changed separately without touching the base quant.
 
-Precisions disponibles (fuente: Unsloth, verificado):
+Available precisions (source: Unsloth, verified):
 
-| Tabla | Tamaño | RMSE vs BF16 |
+| Table | Size | RMSE vs BF16 |
 |---|---|---|
 | BF16 | 40.96 GB | 0 (lossless) |
 | Q8_0 | 21.76 GB | 0.0053 |
 | Q5_1 | 15.36 GB | 0.0377 |
 | IQ4_NL | 11.52 GB | 0.0758 |
 
-KLD medido por Unsloth (WikiText-32K): Q8_0 baja el KLD medio ~6% en UD-Q4_K_XL; BF16 no mejora a Q8_0.
+KLD measured by Unsloth (WikiText-32K): Q8_0 lowers mean KLD ~6% in UD-Q4_K_XL; BF16 does not improve on Q8_0.
 
-Por qué aplica a nuestra config:
+Why it applies to our config:
 
-- En `llamampere-qwen4` (Hindsight, `:8200`, RTX 3070 Ti 8 GB) la tabla PLE se streamea desde NVMe con `LLAMA_PLE_RESIDENT=0`: no reside en RAM ni ocupa VRAM.
-- El swap de IQ4_NL (11 GB) a Q8_0 (21.76 GB) es VRAM-neutro: solo cambian los bytes leídos por fila desde NVMe.
-- El modelo (pesos 13 GB, 2.9 bpw) no cambia: solo la tabla.
+- In `llamampere-qwen4` (Hindsight, `:8200`, RTX 3070 Ti 8 GB) the PLE table is streamed from NVMe with `LLAMA_PLE_RESIDENT=0`: it does not reside in RAM nor take VRAM.
+- Swapping IQ4_NL (11 GB) for Q8_0 (21.76 GB) is VRAM-neutral: only the bytes read per row from NVMe change.
+- The model (weights 13 GB, 2.9 bpw) does not change: only the table.
 
-## Evidencia
+## Evidence
 
-Benchmark (2 corridas, `bench_lever.py`, 2026-12-15):
+Benchmark (2 runs, `bench_lever.py`, 2026-12-15):
 
-| Métrica | IQ4_NL (baseline) | Q8_0 |
+| Metric | IQ4_NL (baseline) | Q8_0 |
 |---|---|---|
-| Calidad | 14/14 | 14/14 (ambas corridas) |
-| Single mediano | 84.7 (rango 73.6-90.7) | 79.6 / 98.5 |
-| Paralelo aggregate | 57.9 | 75.4 / 75.8 (+30%) |
-| Cache mediano | — | 74.0 / 90.7 |
+| Quality | 14/14 | 14/14 (both runs) |
+| Single median | 84.7 (range 73.6-90.7) | 79.6 / 98.5 |
+| Parallel aggregate | 57.9 | 75.4 / 75.8 (+30%) |
+| Cache median | — | 74.0 / 90.7 |
 | VRAM | ~6438 MiB | 6223 MiB |
 
-Cómo se aplicó:
+How it was applied:
 
-- Tabla descargada de `unsloth/Qwen4-35B-A3B-GGUF/resolve/main/engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file` (21,760,487,616 bytes, verificado exacto).
-- `service-qwen4.sh`: `--ple` apunta a `.../engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file`.
-- Backup reversible: `service-qwen4.sh.bak-plestream-iq4nl`.
+- Table downloaded from `unsloth/Qwen4-35B-A3B-GGUF/resolve/main/engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file` (21,760,487,616 bytes, verified exact).
+- `service-qwen4.sh`: `--ple` points to `.../engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file`.
+- Reversible backup: `service-qwen4.sh.bak-plestream-iq4nl`.
 
-## Implicación
+## Implication
 
-PROMOVIDO. La tabla Q8_0 da la mejora de coherencia (RMSE 0.0053 vs 0.0758) sin bajar decode y con el paralelo +30%. Config permanente desde 2026-12-15.
+PROMOTED. The Q8_0 table gives the coherence improvement (RMSE 0.0053 vs 0.0758) without lowering decode and with +30% parallel. Permanent config since 2026-12-15.
 
 ## Related
 
-- `FIND-002` (BF16 no vale la pena), `FIND-003` (mix and match), `FIND-004` (baseline)
+- `FIND-002` (BF16 isn't worth it), `FIND-003` (mix and match), `FIND-004` (baseline)
