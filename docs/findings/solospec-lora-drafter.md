@@ -32,6 +32,14 @@ Reading of the official repo (NVlabs/SoloSpec, MIT, 139 stars, checkpoints publi
 - Model zoo with checkpoints: Qwen3.8-27B (two-pass 92M / one-pass 402M), DiffusionGemma 26B-A4B (368M), Nemotron 3.5 Lightning 30B-A3B (293M). "Coming soon": Qwen3.6-35B-A3B, Qwen3.5-9B, Qwen3-8B, Gemma-4, Inkling-2-Mini.
 - Runtimes: PyTorch, SGLang (Qwen3.8), vLLM (Nemotron). **There is no llama.cpp/llamAmpere runtime** → it does not apply directly to our local GPU or to the 4090 with llamAmpere.
 
+## Extension (2026-12-16): what is published and what is not
+
+- **Checkpoints on HF (`author=nvidia`, search=SoloSpec)**: only three — `Qwen3.8-27B-SoloSpec`, `diffusiongemma-26B-A4B-it-NVFP4-SoloSpec`, `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-SoloSpec`. **None for Qwen4-35B-A3B**, which is the Hindsight model.
+- **Model Zoo in the repo**: Qwen3.6-35B-A3B (260M), Qwen3.5-9B, Qwen3-8B, Gemma-4, Inkling-2-Mini are **"Coming soon"**; Qwen4-35B-A3B does not even appear as pending.
+- **Post figures checked against the primary source**: 3.07× RTX PRO 6000, 2.45× GB300, 3.32× DGX Spark; 168 → 542 tok/s on GB200 coding (= 3.23×, coherent with the range). The ×2-3 belongs to GB200/PRO 6000; on GB300 it stays behind DFlash2.
+- **Finding that changes the map**: the llamAmpere v0.9.0.1 binary **does load LoRA at runtime** (`--lora FNAME`, `--lora-scaled`, `--lora-init-without-apply`, verified in `--help`). The runtime is not the wall; the walls are (a) the missing adapter for Qwen4-35B-A3B and (b) the missing draft-LoRA+verify mode in the engine.
+- **Real training**: the repo ships `train/README.md` (online training in PyTorch + NVIDIA Model Optimizer); a 92M LoRA is not improvised without a datacenter GPU and a coding corpus.
+
 ## Implication
 
 - Valid self-improvement signal for the loop: self-drafting speculative decoding via LoRA is a real line and NVIDIA already publishes it. For our 4090 (llamAmpere/llama.cpp) **it is not actionable today** because there is no runtime; it would be a signal to watch if a port appears or if the user sets up SGLang/vLLM on the 4090.
