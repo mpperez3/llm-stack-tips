@@ -3,18 +3,18 @@
 Tips, benchmarks and decisions about the local LLM inference stack (local RTX 3070 Ti 8 GB GPU +
 30 GB RAM, poly-nas). One entry per tip, with measured evidence and a verified source.
 
-The entries are kept in Spanish (`language: es` declared in their frontmatter): they are the
-owner's working notes about his own machines.
+The entries and all documentation are in English: the pre-commit hook rejects any other
+language (`check_language.py --strict`).
 
 ## How to use / maintain
 
 - Each entry is one finding: `.agents/docs/findings/<slug>.md` with frontmatter (`id`, `date`,
   `confidence`, `scope`, `read_when`, `tags`) and the sections Claim / Method / Evidence /
-  Implication (in Spanish: Afirmación / Método / Evidencia / Implicación).
+  Implication.
 - To add a tip: `./add_tip.sh <slug> "<title>"` — it scaffolds the finding, regenerates
   `.agents/docs/README.md` and commits. Fill the placeholders, then commit again.
-- What was measured on this machine is `estado: aplicado` with numbers; external material is
-  `estado: referencia` with its source.
+- What was measured on this machine is `Status: applied` with numbers; external material is
+  `Status: reference` with its source.
 - Index: `.agents/docs/README.md` (generated, never typed by hand).
 
 ## Repository layout

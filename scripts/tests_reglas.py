@@ -76,12 +76,25 @@ def r05_add_tip_uses_document_ids(root: Path) -> list[str]:
     return problems
 
 
+def r06_unique_finding_ids(root: Path) -> list[str]:
+    # R06: finding ids are unique across docs/findings
+    import collections, re
+    ids = []
+    for f in sorted((root / "docs" / "findings").glob("*.md")):
+        m = re.search(r"(?m)^id:\s*(\S+)", f.read_text(encoding="utf-8")[:400])
+        if m:
+            ids.append(m.group(1))
+    dup = [i for i, n in collections.Counter(ids).items() if n > 1]
+    return [f"duplicate id {i}" for i in sorted(dup)]
+
+
 def main() -> int:
     root = project_root()
     problems = []
     for name, fn in (("R01", r01_no_loose_markdown), ("R02", r02_index_is_generated),
                      ("R04", r04_index_has_no_scaffold_leftovers),
-                     ("R05", r05_add_tip_uses_document_ids)):
+                     ("R05", r05_add_tip_uses_document_ids),
+                     ("R06", r06_unique_finding_ids)):
         found = fn(root)
         problems += [f"{name}: {p}" for p in found]
         print(f"{name}: {'ok' if not found else 'FAIL ' + ', '.join(found)}")

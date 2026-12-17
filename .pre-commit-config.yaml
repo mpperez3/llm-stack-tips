@@ -13,9 +13,16 @@ repos:
 
   - repo: local
     hooks:
+      # Documentation is English (standard.json: language.documents).
+      - id: language-english
+        name: documentation in English
+        entry: python3 /home/nas_admin/.hermes/scripts/check_language.py . --staged --strict
+        language: system
+        pass_filenames: false
+        always_run: true
       # Conformance tests of the rules in .agents/docs/requirements.md.
       - id: tests-reglas
-        name: conformance tests (R01-R04)
+        name: conformance tests (R01-R05)
         entry: python3 scripts/tests_reglas.py .
         language: system
         pass_filenames: false
