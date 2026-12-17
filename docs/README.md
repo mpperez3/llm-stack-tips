@@ -37,7 +37,7 @@ Base rule: one fact, one home; everything else links.
 - [`docs/findings/solospec-lora-drafter.md`](findings/solospec-lora-drafter.md) — Finding: SoloSpec — el propio LLM hace de drafter con un LoRA, ~3x decode sin modelo externo. Read when: Al evaluar aceleración de decode por decodificación especulativa self-drafting (LoRA), o al comparar con MTP/DFlash2.
 - [`docs/findings/truetok-benchmark.md`](findings/truetok-benchmark.md) — Finding: truetok es un benchmark honesto y verificable de engines LLM locales. Read when: Al comparar engines de inferencia local (llamAmpere, Strata, Basalt, QEngine) o al elegir método de benchmark para el stack.
 - [`docs/glossary.md`](glossary.md) — Glossary. Read when: when a domain term is ambiguous or a new term enters the documentation.
-- [`docs/references/adahermes-tips-2026-12-15.md`](references/adahermes-tips-2026-12-15.md) — Tips del stack LLM recibidos de AdaHermes (2026-12-15). Read when: antes de tocar TLS del stack LLM, llama.cpp/llama-cpp-python, vLLM o el almacenamiento de modelos.
+- [`docs/references/adahermes-tips-2026-12-15.md`](references/adahermes-tips-2026-12-15.md) — Tips del stack LLM recibidos de AdaHermes (2026-12-15). Read when: antes de tocar TLS del stack LLM, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada en GPUs Ampere o el gateway de inferencia.
 - [`docs/requirements.md`](requirements.md) — Requirements. Read when: before adding a binding rule or a check to this project.
 - [`docs/style.md`](style.md) — Documentation style. Read when: before writing or restructuring a document.
 - [`docs/systems/agent-context.md`](systems/agent-context.md) — Agent context. Read when: before changing how the knowledge is organized, validated or committed.

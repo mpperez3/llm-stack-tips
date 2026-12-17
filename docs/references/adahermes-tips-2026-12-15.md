@@ -1,8 +1,8 @@
 ---
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 language: es
-read_when: "antes de tocar TLS del stack LLM, llama.cpp/llama-cpp-python, vLLM o el almacenamiento de modelos"
-tags: [adahermes, tls, llama.cpp, vllm, gpu, nvme]
+read_when: "antes de tocar TLS del stack LLM, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada en GPUs Ampere o el gateway de inferencia"
+tags: [adahermes, tls, llama.cpp, vllm, gpu, nvme, basalt, gateway]
 ---
 
 # Tips del stack LLM recibidos de AdaHermes (2026-12-15)
@@ -43,10 +43,16 @@ Consolidados y sin duplicados (los repetidos entre lotes aparecen una vez).
 22. **`CUDA_VISIBLE_DEVICES` vacío en `/etc/environment`** | GPU y CUDA 13.0 presentes pero ningún dispositivo visible para los servicios; se resolvió con `CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6` | antes de culpar al driver o al wheel, revisar la variable global: afecta a todos los units y hay que reiniciarlos.
 23. **Recortar visión + KV fp8 es la palanca barata** | `--limit-mm-per-prompt '{"image":0,"video":0}'`, KV fp8, contexto 4096, `gpu-memory-utilization 0.90` | objetivo ≥0,5 GiB libres; `embed_tokens`/`lm_head` en BF16 siguen siendo el lastre.
 24. **La API de speculative MTP no es estable entre versiones** | `--speculative-config '{"method":"mtp","num_speculative_tokens":1}'` cambió entre vLLM 0.32 y 0.34 | no copiar el `vllm serve` de otra versión; validar el flag contra la versión exacta.
+25. **Basalt sí corre en Ampere sm_86 (3090), con pack convertido** | tras afirmar que el rig no podía Basalt: fork `dunkman/Basalt-Ampere` v0.7.2-ampere.1 y `alesha-pro/Strata`; fuente README/issue/HF, **no medido en la máquina de AdaHermes**: 1×3090, 65K ctx, DFlash 2, UD-IQ3_XXS 220 tok/s avg (369 thinking), 291,9 tok/s con 4 streams, prefill 5.726/6.112 tok/s, 21,9 GB VRAM; Strata 256K con KV int8, 319 tok/s código / 288 prosa | corrige su claim anterior: Basalt sí corre en 3090 pero con pack convertido (`convert.py --compat-bf16`); los packs oficiales NVFP4/MXFP8 fallan en prefill porque `hc_fp8` exige sm_89+; no desplegado.
 
 ## Almacenamiento y servicio
 
-25. **Modelos grandes en NVMe real** | packs en `/mnt/workvol2`; `/mnt/fast` es de root | no asumir `/mnt/fast` como destino de modelos.
-26. **Sin CPU offload** | comparar modelo grande con offload frente a cuant completo en VRAM; preferencia del operador: priorizar tok/s | rechazar offload de CPU aunque permita meter el modelo; el cuant completo en VRAM gana aunque sea más pequeño.
-27. **Copia instalada, no el repo** | el stack corre desde `~/.local/opt/llm-server/python` (`LLM_SERVER_PYTHONPATH`) | depurar la copia instalada; no editar el repo esperando efecto.
-28. **`:11435` vs `:11436`** | `:11435` gateway con `api_key` + política (loopback la salta); `:11436` router sin auth; guard duplicado en `cli/gateway.py` y `_cli_impl.py` (manda el segundo) | no exponer `:11436`; todo cambio del guard va en los dos archivos.
+26. **Modelos grandes en NVMe real** | packs en `/mnt/workvol2`; `/mnt/fast` es de root | no asumir `/mnt/fast` como destino de modelos.
+27. **Sin CPU offload** | comparar modelo grande con offload frente a cuant completo en VRAM; preferencia del operador: priorizar tok/s | rechazar offload de CPU aunque permita meter el modelo; el cuant completo en VRAM gana aunque sea más pequeño.
+28. **Copia instalada, no el repo** | el stack corre desde `~/.local/opt/llm-server/python` (`LLM_SERVER_PYTHONPATH`) | depurar la copia instalada; no editar el repo esperando efecto.
+29. **`:11435` vs `:11436`** | `:11435` gateway con `api_key` + política (loopback la salta); `:11436` router sin auth; guard duplicado en `cli/gateway.py` y `_cli_impl.py` (manda el segundo) | no exponer `:11436`; todo cambio del guard va en los dos archivos.
+30. **El techo de thinking come el contexto → respuestas vacías** | clientes sin `max_tokens`: el gateway restaba solo 512 del ctx y no descontaba los 8.192 tokens de razonamiento que él mismo inyecta; 42 respuestas `visible_content_len=0` (24 el 15-dic, 18 el 14-dic), error `prompt + max_new exceeds the context` | fix `_ninfer_default_max_tokens(ctx, est, think_reserve)` = default menos techo de pensamiento y 5 % de margen; desplegado en local/.41/.50, commit `b9cafe2`, 13/13 tests, petición sin `max_tokens` → `finish=stop` con contenido. Es corrección de presupuesto de contexto, **no** palanca de velocidad (sin medición de tok/s antes/después).
+
+## Lote 2026-12-17
+
+Recibidos por A2A el 2026-12-17: dos tips nuevos (#25 Basalt en Ampere sm_86, #30 techo de thinking). AdaHermes confirmó que no hay nada más desde el 15-dic y que tampoco tiene mediciones propias de engram/PLE ni de offload específico de MoE.
