@@ -46,6 +46,10 @@ Reading of the official repo (NVlabs/SoloSpec, MIT, 139 stars, checkpoints publi
 - Honest comparison: 3x on GB200 ≠ 3x on consumer. On GB300 it trails DFlash2. In our case we already use MTP/DFlash2 (llamAmpere draft-mtp-adaptive), which is the equivalent with an embedded drafter.
 - SoloSpec's strong point is the low VRAM overhead (small LoRA) and not needing a second model; the weak point is that it depends on runtimes (SGLang/vLLM) that are not ours.
 
+## Verification
+
+Literal search over the sources kept in this session: the HF query `author=nvidia&search=SoloSpec` returned exactly three models (`Qwen3.8-27B-SoloSpec`, `diffusiongemma-26B-A4B-it-NVFP4-SoloSpec`, `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-SoloSpec`) and none for Qwen4-35B-A3B; the repo README lists Qwen3.6-35B-A3B, Qwen3.5-9B, Qwen3-8B, Gemma-4 and Inkling-2-Mini as "Coming soon" with no Qwen4 row. The LoRA runtime claim is a literal search in the engine help (`./llama.cpp-server --help` → `--lora FNAME`, `--lora-scaled FNAME:SCALE,...`, `--lora-init-without-apply`). Both absences and the presence are literal findings over the saved source (K-055), not assumptions.
+
 ## Related
 
 - FIND-004 (baseline-v2-plestream): we use draft-mtp-adaptive (MTP/DFlash2), the path with an embedded drafter in llamAmpere.
