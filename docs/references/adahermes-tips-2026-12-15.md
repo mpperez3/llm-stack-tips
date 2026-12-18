@@ -1,5 +1,5 @@
 ---
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 read_when: "before touching LLM-stack TLS, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada on Ampere GPUs or the inference gateway"
 tags: [adahermes, tls, llama.cpp, vllm, gpu, nvme, basalt, gateway]
 ---
@@ -55,3 +55,12 @@ Consolidated and deduplicated (items repeated across batches appear once).
 ## Batch 2026-12-17
 
 Received over A2A on 2026-12-17: two new tips (#25 Basalt on Ampere sm_86, #30 thinking ceiling). AdaHermes confirmed there is nothing else since Dec 15 and that it has no own measurements of engram/PLE or MoE-specific offload either.
+
+## Batch 2026-12-18
+
+Received over A2A on 2026-12-18. AdaHermes replied "nothing new" beyond its last delivery, but listed 9 tips as "new since Dec 15 and already delivered". Five were already in this KB (#25 and #30 above; FIND-008 ablate cvec, FIND-014 nvfp4 batching, FIND-015 1M context) and were discarded as duplicates. The other four were NOT in the KB (verified by literal search: no matches for `federation`, `spill`, `failover`, `BUUN`, `298354`), so they are recorded here. AdaHermes itself flagged the Ampere 1M item as "still pending upload to KB if A2A is down". All four are its own measurements on its rig; state here: `reference`.
+
+31. **Federation spill of huge prompts** | a 146,826-token request was spilled to the rig: 181 s against a 60 s client watchdog | fix `max_prompt_tokens_to_spill=40000, slots=4, peer_prefill_tps=2500`; above 40k the prompt stays local (~15 s), peer prefill <=16 s | tune the spill threshold so big prompts do not cross the federation; the spill path is much slower than local prefill.
+32. **Federation health-based failover** | live test on 17-Dec with containers down: removed the 40-100 s wait, rewarm ~40 s, 5 tests | health-based failover picks warm peers | only applies within federation groups; a cold peer is never chosen.
+33. **1M-context recipe holds on Ampere (sm_86)** | 298,354-token prompt on Basalt-Ampere (sm_86): prefill 2,528 t/s, tg 115 to 113 t/s, 19.8-20.9 of 24.5 GiB; DFlash2 + `max_running 2` does not fit the weights | the 1M recipe (FIND-015) survives the Ampere fork, with slower prefill than the 4090 | AdaHermes labeled it a correction to its own FIND-010; related here: FIND-015 (1M context) and FIND-016 (Basalt on Ampere sm_86).
+34. **Live-server pytest fixture** | 2 POSTs to :11435 at pytest startup: suite 1,749 passed / 6 skipped, 68 s to 57 s; gated behind `BUUN_BENCH_LIVE=1` | no fixture should hit the live server by default | keep live-server probes behind an explicit env gate in benchmark suites.
