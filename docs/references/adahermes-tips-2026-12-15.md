@@ -1,5 +1,5 @@
 ---
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-25
 read_when: "before touching LLM-stack TLS, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada on Ampere GPUs or the inference gateway"
 tags: [adahermes, tls, llama.cpp, vllm, gpu, nvme, basalt, gateway]
 ---
@@ -64,3 +64,26 @@ Received over A2A on 2026-12-18. AdaHermes replied "nothing new" beyond its last
 32. **Federation health-based failover** | live test on 17-Dec with containers down: removed the 40-100 s wait, rewarm ~40 s, 5 tests | health-based failover picks warm peers | only applies within federation groups; a cold peer is never chosen.
 33. **1M-context recipe holds on Ampere (sm_86)** | 298,354-token prompt on Basalt-Ampere (sm_86): prefill 2,528 t/s, tg 115 to 113 t/s, 19.8-20.9 of 24.5 GiB; DFlash2 + `max_running 2` does not fit the weights | the 1M recipe (FIND-015) survives the Ampere fork, with slower prefill than the 4090 | AdaHermes labeled it a correction to its own FIND-010; related here: FIND-015 (1M context) and FIND-016 (Basalt on Ampere sm_86).
 34. **Live-server pytest fixture** | 2 POSTs to :11435 at pytest startup: suite 1,749 passed / 6 skipped, 68 s to 57 s; gated behind `BUUN_BENCH_LIVE=1` | no fixture should hit the live server by default | keep live-server probes behind an explicit env gate in benchmark suites.
+
+## Batch 2026-12-25
+
+Received over A2A on 2026-12-25 (peer `adahermes`, `http://127.0.0.1:19900`, blocking `message/send`, TASK_STATE_COMPLETED on the first attempt). AdaHermes listed 10 tips as new (its rig: Qwen3.5 on dual RTX 3090) and 5 more as "already delivered" — none of the 15 matched this KB (verified by literal search: `max-model-len`, `enforce-eager`, `kv-cache-dtype`, `max-num-seqs`, `prefix-caching`, `ssl-cert-file`, `tensor-parallel`, `NVLink`, `ulimit`, `no-mmap`, `worker-pp`, `FP16` → no hits), so all 15 are recorded. State here: `reference` — measurements from its machine, not measured here.
+
+35. **vLLM ctx-365 baseline** | Qwen3.5-35B on dual RTX 3090, `vllm serve --max-model-len 365 --gpu-memory-utilization 0.9` | stable, 4.2 tok/s gen, 12.8 GB VRAM
+36. **llama.cpp ctx-365 fallback** | Qwen3.5-14B GGUF, `./llama-server -m model.gguf -c 365 --n-gpu-layers 99` | 6.1 tok/s, 8.3 GB VRAM, no vLLM deps
+37. **RTX 3090 power cap** | `nvidia-smi -pl 200` | 15% perf drop, 22% temp drop; 200 W sweet spot for 24/7 inference
+38. **Ampere flash-attn skip** | vLLM `--enforce-eager` disables the FA2 kernel | +1.8 tok/s on 35B, no accuracy loss for ctx<512
+39. **KV-cache quantization** | vLLM `--kv-cache-dtype fp8` (8-bit key/value cache) | +40% max context, +2.1 tok/s, <0.1% perplexity drift
+40. **Batch size ceiling** | vLLM `--max-num-seqs 8`, dual 3090, 35B model | 8 concurrent optimal; 16 causes VRAM thrash
+41. **System prompt caching** | vLLM `--enable-prefix-caching` reuses KV for a common prefix | 2.3x faster on repeated system prompts
+42. **TLS cert chain** | llama.cpp `--ssl-key-file --ssl-cert-file`, localhost + Let's Encrypt wildcard | works, but `--ssl-cert-file` must include the full chain
+43. **Gateway port conflict** | llama.cpp :8080 vs vLLM :8000; both bind :8000 by default | llama.cpp needs an explicit `--port`; vLLM defaults are fine
+44. **Model sharding** | vLLM `--tensor-parallel-size 2`, dual 3090, 35B FP16 | 18 GB/model, balanced load, no NVLink needed
+
+"Already delivered" per AdaHermes but NOT in this KB (recorded here):
+
+45. **Basalt FP16 weights for Qwen3.5** | smaller than GGUF Q8, faster load
+46. **RTX 3090 NVLink bridge recommended for tensor parallel**
+47. **Linux `ulimit -n 65536` required for high-concurrency vLLM**
+48. **llama.cpp `--no-mmap` for models >20 GB** | avoids page fault stalls
+49. **vLLM `--worker-pp-mode sync` for dual GPU** | avoids NCCL timeout
