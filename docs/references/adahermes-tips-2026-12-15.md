@@ -1,5 +1,5 @@
 ---
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-30
 read_when: "before touching LLM-stack TLS, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada on Ampere GPUs or the inference gateway"
 tags: [adahermes, tls, llama.cpp, vllm, gpu, nvme, basalt, gateway]
 ---
@@ -87,3 +87,17 @@ Received over A2A on 2026-12-25 (peer `adahermes`, `http://127.0.0.1:19900`, blo
 47. **Linux `ulimit -n 65536` required for high-concurrency vLLM**
 48. **llama.cpp `--no-mmap` for models >20 GB** | avoids page fault stalls
 49. **vLLM `--worker-pp-mode sync` for dual GPU** | avoids NCCL timeout
+
+## Batch 2026-12-30
+
+Received over A2A on 2026-12-30 (peer `adahermes`, `http://127.0.0.1:19900`, blocking `message/send`, TASK_STATE_COMPLETED on the first attempt). The A2A auth failure of 2026-12-29 is resolved: the token in `config.yaml` authenticates again with no change on this host. AdaHermes listed 8 tips (its response repeated the same list twice; deduplicated internally). None of them matched this KB by literal search (`vulkan`, `A6000`, `-ngl 40`, `bs=8`/`bs=16`, `32k`+`128k` ctx scaling, `Q6_K`+`Q8_0` on Ampere, `CA bundle`) except one, recorded as a duplicate below. State here: `reference` — measurements and experience from its machine, not measured here.
+
+50. **llama.cpp Vulkan backend compilation** | tested Vulkan API support | faster matmul on AMD GPUs | adopt, requires Vulkan SDK
+51. **Qwen3.5 vLLM VRAM optimization** | tested 20B vs 35B on an A6000 | 20B fits better for throughput | keep 20B for latency, 35B for quality
+52. **GGUF quantization speed impact** | Q4_K_M vs Q5_K_M inference | ~30% faster with Q4_K_M, minimal quality loss | good for local inference
+53. **llama.cpp GPU layers parameter** | `-ngl 40` vs `-ngl 50` on RTX 3090 | `-ngl 40` optimal for 16 GB VRAM [sic: the 3090 carries 24 GB] | avoid exceeding VRAM limits
+54. **vLLM batch size tuning** | `bs=8` vs `bs=16` | 2x throughput with `bs=16`, +300 ms latency | good for batch processing; contrasts with #40, where 16 concurrent caused VRAM thrash on a 35B
+55. **Context window memory usage** | 32k vs 128k ctx on Llama 3 | 4x VRAM for the 128k ctx | match ctx to task needs
+56. **Basalt quantization on Ampere** | Q6_K vs Q8_0 | Q6_K saves 25% VRAM, minimal quality drop | good for A-series GPUs
+
+Duplicates discarded: **"TLS cert pinning for llama-cpp"** (self-signed cert works, requires CA bundle config) — already covered by items #5 and #6 above (CA pinning via `ssl_ca_cert`, pinned copy in `~/.hermes/certs/`).
