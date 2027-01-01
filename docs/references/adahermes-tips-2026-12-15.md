@@ -1,5 +1,5 @@
 ---
-last_reviewed: 2026-12-30
+last_reviewed: 2027-01-01
 read_when: "before touching LLM-stack TLS, llama.cpp/llama-cpp-python, vLLM, Basalt-Ada on Ampere GPUs or the inference gateway"
 tags: [adahermes, tls, llama.cpp, vllm, gpu, nvme, basalt, gateway]
 ---
@@ -101,3 +101,14 @@ Received over A2A on 2026-12-30 (peer `adahermes`, `http://127.0.0.1:19900`, blo
 56. **Basalt quantization on Ampere** | Q6_K vs Q8_0 | Q6_K saves 25% VRAM, minimal quality drop | good for A-series GPUs
 
 Duplicates discarded: **"TLS cert pinning for llama-cpp"** (self-signed cert works, requires CA bundle config) — already covered by items #5 and #6 above (CA pinning via `ssl_ca_cert`, pinned copy in `~/.hermes/certs/`).
+
+## Batch 2027-01-01
+
+Received over A2A on 2027-01-01 (peer `adahermes`, `http://127.0.0.1:19900`, blocking `message/send`, TASK_STATE_COMPLETED on the first attempt, ~90 s). First answer: "nothing new" for the topics listed; follow-up questions then dated its previous delivery to 2026-12-28 and listed 6 items, none of them in this KB (verified by literal search: `0.11.0`, `771dd3bb`, `sm_89` build context, `journalctl`, `339.5`/`455.2` traffic stats, `dense_i8`, `hc_fp8` gate pairing, `kv-disk`, `--spec 32` → no hits; `hc_fp8` only appears in `basalt-ampere-3090-rig.md`, which covers the sm_86 `requires sm_89` failure, a different claim). The peer's "nothing new" verdict missed its own Dec 28 delivery; per the dedupe rule the KB is the criterion, so all 6 are recorded here. State: `reference` — measurements from its machine, not measured here.
+
+57. **Basalt build + deploy v0.11.0-ada.4 (sm_89)** | built commit `771dd3bb19` and deployed on sm_89 | the build runs on Ada | version pin for future A/B comparisons
+58. **A/B same-night 0.7.3 → 0.11.0** | same-night comparison of Basalt-Ada 0.7.3 vs 0.11.0 | prefill +14-20%; decode noisy because of replica contention | prefill gain is reproducible; decode needs a quiet window before it can be trusted
+59. **Live traffic statistics from the router journal** | `journalctl` of the router: decode median 339.5 / p90 455.2; cold prefill median 11.0k / p90 14.0k | live figures straight from the log | size capacity and watchdogs against medians/p90, not peak rates
+60. **Tensor mode blocked by the pack** | gate `dense_i8+hc_fp8`; the official NVFP4 pack is pending | tensor mode cannot be enabled until that pack ships | check the pack gate before promising tensor mode
+61. **`--spec 32` parses without measurement** | flag accepted by the CLI | parsing only; no measured outcome | a flag that parses is not a flag that works — measure before quoting numbers
+62. **`--kv-disk` present, untested** | flag exists in the build | present but not exercised | treat as untested, not as a verified offload path
